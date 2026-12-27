@@ -59,9 +59,9 @@ autoscaling:
 postgres:
   image:
     repository: postgres
-    # Override with the exact verified minor at deploy time (e.g. "18.7")
-    # and record it in docs/OPERATOR.md (plan §10.1).
-    tag: "18"
+    # Exact verified minor — re-verify at each push (plan §10.1) and
+    # record the pin in docs/OPERATOR.md.
+    tag: "18.7"
   # Postgres >= 18 keeps PGDATA at /var/lib/postgresql/18/docker INSIDE the
   # volume — the PVC MUST be mounted at /var/lib/postgresql, NOT at
   # /var/lib/postgresql/data (that mount breaks initdb on v18+).

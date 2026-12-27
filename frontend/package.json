@@ -41,7 +41,7 @@
 	},
 	"dependencies": {
 		"@newrelic/browser-agent": "^1.324.1",
-		"dompurify": "^3.4.17",
+		"dompurify": "^3.5.2",
 		"echarts": "^5.6.0",
 		"marked": "^18.2.0",
 		"oidc-client-ts": "3.5.0",

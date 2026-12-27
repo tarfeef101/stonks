@@ -1,12 +1,13 @@
 # Personal Finance Tracker — frontend
 #
-# Stage 1: build the SvelteKit SPA in node:26.13.0 (pinned in
+# Stage 1: build the SvelteKit SPA in node:26.15.1 (pinned in
 # .tool-versions and the Makefile), then derive the nginx
 # security-header TEMPLATE (scripts/generate-csp.mjs) from the REAL
 # built index.html — the Content-Security-Policy inline-script hashes
 # are per-build and must never be hardcoded.
-# Stage 2: serve the static bundle with nginx:alpine (1.31.x as of
-# 2026-11-02), non-root (USER nginx) on port 8080.
+# Stage 2: serve the static bundle with nginx:1.31.11-alpine (pinned —
+# 1.31.11 is the 2026-12-09 security release, nginx.org
+# security_advisories), non-root (USER nginx) on port 8080.
 #
 # The SPA takes NO build-time config (round 64): it fetches its settings
 # from GET /api/v1/public-config at RUNTIME. The build only emits the CSP
@@ -15,7 +16,7 @@
 # (nginx/entrypoint.sh) renders the template from deploy-time env
 # (OIDC_ISSUER, NR_LICENSE_KEY) into /tmp/nginx/headers.conf at startup.
 
-FROM node:26.13.0 AS build
+FROM node:26.15.1 AS build
 WORKDIR /src
 COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
@@ -25,11 +26,11 @@ COPY . .
 # nginx entrypoint renders from deploy-time env at container start.
 RUN npm run build && node scripts/generate-csp.mjs
 
-FROM nginx:alpine
+FROM nginx:1.31.11-alpine
 LABEL org.opencontainers.image.source=https://github.com/tarfeef101/stonks
-# The nginx:alpine base ships distro packages with known CVEs (brotli,
-# curl, libexpat, libxml2, libxslt — trivy gate, round 58); all are fixed
-# in the current alpine 3.24 repo, so upgrade at build time.
+# The nginx base ships distro packages with known CVEs (brotli, curl,
+# libexpat, libxml2, libxslt — trivy gate, round 58); all are fixed in
+# the current alpine 3.24 repo, so upgrade at build time.
 RUN apk upgrade --no-cache
 # SPA + security config: our own main conf (no user directive — the
 # container runs as the unprivileged nginx user), our server block
