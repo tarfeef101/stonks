@@ -157,7 +157,7 @@
 		</p>
 
 		<form
-			class="max-w-md space-y-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5"
+			class="max-w-md space-y-5 rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
 			onsubmit={(e) => {
 				e.preventDefault();
 				void submit();
@@ -167,7 +167,7 @@
 				<span class="mb-1 block font-medium">{$_('onboarding.email_label')}</span>
 				<input
 					bind:value={email}
-					class="w-full rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+					class="w-full rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 					required
 					type="email"
 				/>
@@ -175,7 +175,10 @@
 
 			<label class="block text-sm">
 				<span class="mb-1 block font-medium">{$_('onboarding.currency_label')}</span>
-				<select bind:value={currency} class="w-full rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5">
+				<select
+					bind:value={currency}
+					class="w-full rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
+				>
 					{#each CURRENCIES as code (code)}
 						<option value={code}>{code}</option>
 					{/each}
@@ -219,7 +222,7 @@
 				<div class="mt-2 flex gap-2">
 					<input
 						bind:value={customInput}
-						class="flex-1 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+						class="flex-1 rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 						maxlength={MAX_CATEGORY_NAME}
 						placeholder={$_('onboarding.categories_add_placeholder')}
 						type="text"
@@ -233,7 +236,9 @@
 						{$_('onboarding.categories_add')}
 					</button>
 				</div>
-				<p class="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">{$_('onboarding.categories_note')}</p>
+				<p class="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+					{$_('onboarding.categories_note')}
+				</p>
 			</div>
 
 			{#if error}

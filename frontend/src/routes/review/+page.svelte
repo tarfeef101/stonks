@@ -333,12 +333,14 @@
 			     card stays up after a successful apply-all so the result
 			     is still visible over the now-empty queue). -->
 			{#if rows.length > 0 || appliedAll !== null}
-				<div class="space-y-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
+				<div
+					class="space-y-2 rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+				>
 					<div class="flex flex-wrap items-end gap-4">
 						<label class="block text-sm">
 							<span class="mb-1 block font-medium">{$_('review.all_category_label')}</span>
 							<select
-								class="w-64 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+								class="w-64 rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 								value={allCategoryId}
 								onchange={(e) => {
 									allCategoryId = e.currentTarget.value;
@@ -372,11 +374,15 @@
 			{/if}
 
 			{#if rows.length > 0}
-				<div class="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
+				<div
+					class="rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+				>
 					<div class="overflow-x-auto">
 						<table class="w-full text-sm">
 							<thead>
-								<tr class="border-b border-zinc-200 dark:border-zinc-800 text-left text-xs text-zinc-500 dark:text-zinc-400 uppercase">
+								<tr
+									class="border-b border-zinc-200 text-left text-xs text-zinc-500 uppercase dark:border-zinc-800 dark:text-zinc-400"
+								>
 									<th class="py-1.5 pr-4">{$_('review.col_date')}</th>
 									<th class="py-1.5 pr-4">{$_('review.col_description')}</th>
 									<th class="py-1.5 pr-4 text-right">{$_('review.col_amount')}</th>
@@ -395,7 +401,7 @@
 					{#if rowsHasMore}
 						<div class="mt-3 flex justify-end">
 							<button
-								class="rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-50"
+								class="rounded-md border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
 								disabled={rowsLoadingMore}
 								type="button"
 								onclick={() => void loadMoreQueue()}
@@ -411,10 +417,14 @@
 			     out. The scan proposes net-to-zero pairs; accepting a
 			     proposal groups the legs so they leave the lists and
 			     the aggregates. -->
-			<div class="space-y-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
+			<div
+				class="space-y-4 rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+			>
 				<div>
 					<h2 class="text-base font-semibold">{$_('offsets.title')}</h2>
-					<p class="mt-1 max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">{$_('offsets.intro')}</p>
+					<p class="mt-1 max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">
+						{$_('offsets.intro')}
+					</p>
 				</div>
 
 				<div class="flex flex-wrap items-center gap-4">
@@ -439,11 +449,13 @@
 				<div>
 					<h3 class="text-sm font-medium">{$_('offsets.suggestions_label')}</h3>
 					{#if suggestions.length === 0}
-						<p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">{$_('offsets.no_suggestions')}</p>
+						<p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+							{$_('offsets.no_suggestions')}
+						</p>
 					{:else}
 						<ul class="mt-2 space-y-3">
 							{#each suggestions as s (s.id)}
-								<li class="rounded-md border border-zinc-200 dark:border-zinc-800 p-3">
+								<li class="rounded-md border border-zinc-200 p-3 dark:border-zinc-800">
 									<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 										{#each [s.a, s.b] as leg (leg.id)}
 											<div class="text-sm">
@@ -456,7 +468,7 @@
 									</div>
 									<div class="mt-3 flex gap-2">
 										<button
-											class="rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-50"
+											class="rounded-md border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
 											disabled={busySuggestion !== null}
 											type="button"
 											onclick={() => void dismissSuggestion(s.id)}
@@ -478,7 +490,7 @@
 						{#if suggestionsHasMore}
 							<div class="mt-2 flex justify-end">
 								<button
-									class="rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-50"
+									class="rounded-md border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
 									disabled={suggestionsLoadingMore}
 									type="button"
 									onclick={() => void loadMoreSuggestions()}
@@ -497,7 +509,7 @@
 					{:else}
 						<ul class="mt-2 space-y-3">
 							{#each groups as g (g.id)}
-								<li class="rounded-md border border-zinc-200 dark:border-zinc-800 p-3">
+								<li class="rounded-md border border-zinc-200 p-3 dark:border-zinc-800">
 									<ul class="space-y-1 text-sm">
 										{#each g.members as m (m.id)}
 											<li>
@@ -509,7 +521,7 @@
 										{/each}
 									</ul>
 									<button
-										class="mt-3 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-50"
+										class="mt-3 rounded-md border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
 										disabled={busyGroup !== null}
 										type="button"
 										onclick={() => void ungroupGroup(g.id)}
@@ -522,7 +534,7 @@
 						{#if groupsHasMore}
 							<div class="mt-2 flex justify-end">
 								<button
-									class="rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-50"
+									class="rounded-md border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-800"
 									disabled={groupsLoadingMore}
 									type="button"
 									onclick={() => void loadMoreGroups()}

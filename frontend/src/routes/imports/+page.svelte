@@ -359,11 +359,16 @@
 		<!-- Manual entry (4.7): its own section above the import flow. -->
 		<ManualEntry />
 
-		<div class="space-y-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
+		<div
+			class="space-y-4 rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+		>
 			<div class="flex flex-wrap items-end gap-4">
 				<label class="block text-sm">
 					<span class="mb-1 block font-medium">{$_('imports.account_label')}</span>
-					<select bind:value={accountId} class="w-64 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5">
+					<select
+						bind:value={accountId}
+						class="w-64 rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
+					>
 						<option value="">{$_('imports.account_placeholder')}</option>
 						{#each accounts as a (a.id)}
 							<option value={a.id}>{a.name} ({a.currency})</option>
@@ -373,7 +378,10 @@
 				{#if accounts.length === 0 && !loadError}
 					<p class="pb-1.5 text-xs text-zinc-500 dark:text-zinc-400">{$_('imports.no_accounts')}</p>
 				{/if}
-				<a class="pb-1.5 text-xs text-zinc-500 dark:text-zinc-400 underline" href={resolve('/settings#accounts')}>
+				<a
+					class="pb-1.5 text-xs text-zinc-500 underline dark:text-zinc-400"
+					href={resolve('/settings#accounts')}
+				>
 					{$_('common.manage_accounts')}
 				</a>
 			</div>
@@ -442,8 +450,12 @@
 
 		{#if job && analysis}
 			{#if confirmed}
-				<div class="space-y-3 rounded-lg border border-green-200 dark:border-green-900 bg-green-50 dark:bg-green-950 p-5">
-					<h2 class="text-lg font-medium text-green-900 dark:text-green-300">{$_('imports.confirmed_title')}</h2>
+				<div
+					class="space-y-3 rounded-lg border border-green-200 bg-green-50 p-5 dark:border-green-900 dark:bg-green-950"
+				>
+					<h2 class="text-lg font-medium text-green-900 dark:text-green-300">
+						{$_('imports.confirmed_title')}
+					</h2>
 					<p class="text-sm text-green-800 dark:text-green-300">
 						{$_('imports.confirmed_note')}
 						<span class="font-medium">{job.file_name}</span>
@@ -457,18 +469,22 @@
 					</button>
 				</div>
 			{:else}
-				<div class="space-y-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
+				<div
+					class="space-y-3 rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+				>
 					{#if analysis.preset}
 						<p class="text-sm text-zinc-600 dark:text-zinc-400">
 							{$_('imports.matched_preset')}:
-							<span class="font-medium text-zinc-900 dark:text-zinc-100">{analysis.preset.name}</span>
+							<span class="font-medium text-zinc-900 dark:text-zinc-100"
+								>{analysis.preset.name}</span
+							>
 						</p>
 					{/if}
 					<label class="block text-sm">
 						<span class="mb-1 block font-medium">{$_('imports.preset_label')}</span>
 						<select
 							bind:value={presetId}
-							class="w-72 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+							class="w-72 rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 							onchange={() => void changePreset(presetId)}
 						>
 							<option value="">{$_('imports.preset_auto')}</option>
@@ -484,13 +500,17 @@
 					</label>
 				</div>
 
-				<div class="space-y-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
+				<div
+					class="space-y-3 rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+				>
 					<h2 class="text-lg font-medium">{$_('imports.mapping_title')}</h2>
 					{#if analysis.kind === 'csv'}
 						<p class="text-xs text-zinc-500 dark:text-zinc-400">{$_('imports.mapping_csv_note')}</p>
 						<table class="w-full text-sm">
 							<thead>
-								<tr class="border-b border-zinc-200 dark:border-zinc-800 text-left text-xs text-zinc-500 dark:text-zinc-400 uppercase">
+								<tr
+									class="border-b border-zinc-200 text-left text-xs text-zinc-500 uppercase dark:border-zinc-800 dark:text-zinc-400"
+								>
 									<th class="py-1.5 pr-4">{$_('imports.field_label')}</th>
 									<th class="py-1.5">{$_('imports.column_label')}</th>
 								</tr>
@@ -501,7 +521,7 @@
 										<td class="py-2 pr-4 font-medium">{$_(`imports.field_${f}`)}</td>
 										<td class="py-2">
 											<select
-												class="w-full rounded-md border border-zinc-300 dark:border-zinc-700 px-2 py-1"
+												class="w-full rounded-md border border-zinc-300 px-2 py-1 dark:border-zinc-700"
 												value={String(indexByField[f] ?? -1)}
 												onchange={(e) => {
 													indexByField = {
@@ -523,12 +543,14 @@
 							</tbody>
 						</table>
 					{:else if analysis.kind === 'json'}
-						<p class="text-xs text-zinc-500 dark:text-zinc-400">{$_('imports.mapping_json_note')}</p>
+						<p class="text-xs text-zinc-500 dark:text-zinc-400">
+							{$_('imports.mapping_json_note')}
+						</p>
 						<label class="block text-sm">
 							<span class="mb-1 block font-medium">{$_('imports.array_pointers_label')}</span>
 							<input
 								bind:value={arrayPointersText}
-								class="w-full rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+								class="w-full rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 								placeholder={$_('imports.array_pointers_placeholder')}
 								type="text"
 							/>
@@ -538,7 +560,9 @@
 						</label>
 						<table class="mt-4 w-full text-sm">
 							<thead>
-								<tr class="border-b border-zinc-200 dark:border-zinc-800 text-left text-xs text-zinc-500 dark:text-zinc-400 uppercase">
+								<tr
+									class="border-b border-zinc-200 text-left text-xs text-zinc-500 uppercase dark:border-zinc-800 dark:text-zinc-400"
+								>
 									<th class="py-1.5 pr-4">{$_('imports.field_label')}</th>
 									<th class="py-1.5">{$_('imports.column_label')}</th>
 								</tr>
@@ -549,7 +573,7 @@
 										<td class="py-2 pr-4 font-medium">{$_(`imports.field_${f}`)}</td>
 										<td class="py-2">
 											<input
-												class="w-full rounded-md border border-zinc-300 dark:border-zinc-700 px-2 py-1"
+												class="w-full rounded-md border border-zinc-300 px-2 py-1 dark:border-zinc-700"
 												onchange={(e) => {
 													setPointer(f, e.currentTarget.value);
 												}}
@@ -580,7 +604,9 @@
 					</button>
 				</div>
 
-				<div class="space-y-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
+				<div
+					class="space-y-3 rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+				>
 					<h2 class="text-lg font-medium">{$_('imports.preview_title')}</h2>
 					{#if !hasMappedFields}
 						<p class="text-sm text-zinc-500 dark:text-zinc-400">{$_('imports.preview_empty')}</p>
@@ -595,7 +621,9 @@
 							<div class="overflow-x-auto">
 								<table class="w-full text-sm">
 									<thead>
-										<tr class="border-b border-zinc-200 dark:border-zinc-800 text-left text-xs text-zinc-500 dark:text-zinc-400 uppercase">
+										<tr
+											class="border-b border-zinc-200 text-left text-xs text-zinc-500 uppercase dark:border-zinc-800 dark:text-zinc-400"
+										>
 											{#each preview.columns as col (col)}
 												<th class="py-1.5 pr-4">{col}</th>
 											{/each}
@@ -623,7 +651,7 @@
 
 				{#if analysis.kind !== 'ofx'}
 					<form
-						class="space-y-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5"
+						class="space-y-3 rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
 						onsubmit={(e) => {
 							e.preventDefault();
 							void savePreset();
@@ -635,7 +663,7 @@
 							<span class="mb-1 block font-medium">{$_('imports.save_preset_name')}</span>
 							<input
 								bind:value={presetName}
-								class="w-72 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+								class="w-72 rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 								required
 								type="text"
 							/>

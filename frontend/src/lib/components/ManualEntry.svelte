@@ -146,7 +146,7 @@
 	<p class="max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">{$_('manual_entry.intro')}</p>
 
 	<form
-		class="space-y-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5"
+		class="space-y-4 rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
 		onsubmit={(e) => {
 			e.preventDefault();
 			void submit();
@@ -158,7 +158,7 @@
 					<span class="mb-1 block font-medium">{$_('manual_entry.account_label')}</span>
 					<select
 						bind:value={accountId}
-						class="w-full rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+						class="w-full rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 						oninput={(e) => {
 							if (transferFromId !== '' && e.currentTarget.value === transferFromId) {
 								transferFromId = '';
@@ -171,10 +171,15 @@
 						{/each}
 					</select>
 					{#if accounts.length === 0 && !loadError}
-						<span class="mt-1 block text-xs text-zinc-500 dark:text-zinc-400">{$_('manual_entry.no_accounts')}</span>
+						<span class="mt-1 block text-xs text-zinc-500 dark:text-zinc-400"
+							>{$_('manual_entry.no_accounts')}</span
+						>
 					{/if}
 				</label>
-				<a class="mt-1 block text-xs text-zinc-500 dark:text-zinc-400 underline" href={resolve('/settings#accounts')}>
+				<a
+					class="mt-1 block text-xs text-zinc-500 underline dark:text-zinc-400"
+					href={resolve('/settings#accounts')}
+				>
 					{$_('common.manage_accounts')}
 				</a>
 			</div>
@@ -182,7 +187,7 @@
 				<span class="mb-1 block font-medium">{$_('manual_entry.transfer_from_label')}</span>
 				<select
 					bind:value={transferFromId}
-					class="w-full rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+					class="w-full rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 					oninput={(e) => {
 						if (e.currentTarget.value !== '') {
 							categoryId = '';
@@ -201,7 +206,7 @@
 					<span class="mb-1 block font-medium">{$_('manual_entry.category_label')}</span>
 					<select
 						bind:value={categoryId}
-						class="w-full rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+						class="w-full rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 					>
 						<option value="">{$_('manual_entry.category_none')}</option>
 						{#each activeCategories as c (c.id)}
@@ -215,7 +220,7 @@
 					<span class="mb-1 block font-medium">{$_('manual_entry.external_origin_label')}</span>
 					<select
 						bind:value={externalOrigin}
-						class="w-full rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+						class="w-full rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 					>
 						<option value="">{$_('manual_entry.external_origin_none')}</option>
 						<option value="employer">{$_('manual_entry.external_origin_employer')}</option>
@@ -234,7 +239,7 @@
 				<span class="mb-1 block font-medium">{$_('manual_entry.date_posted_label')}</span>
 				<input
 					bind:value={datePosted}
-					class="w-full rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+					class="w-full rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 					type="date"
 				/>
 			</label>
@@ -242,7 +247,7 @@
 				<span class="mb-1 block font-medium">{$_('manual_entry.date_executed_label')}</span>
 				<input
 					bind:value={dateExecuted}
-					class="w-full rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+					class="w-full rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 					type="date"
 				/>
 			</label>
@@ -250,18 +255,20 @@
 				<span class="mb-1 block font-medium">{$_('manual_entry.amount_label')}</span>
 				<input
 					bind:value={amount}
-					class="w-full rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+					class="w-full rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 					inputmode="decimal"
 					placeholder={$_('manual_entry.amount_placeholder')}
 					type="text"
 				/>
-				<span class="mt-1 block text-xs text-zinc-500 dark:text-zinc-400">{$_('manual_entry.amount_note')}</span>
+				<span class="mt-1 block text-xs text-zinc-500 dark:text-zinc-400"
+					>{$_('manual_entry.amount_note')}</span
+				>
 			</label>
 			<label class="block text-sm">
 				<span class="mb-1 block font-medium">{$_('manual_entry.description_label')}</span>
 				<input
 					bind:value={description}
-					class="w-full rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+					class="w-full rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 					placeholder={$_('manual_entry.description_placeholder')}
 					type="text"
 				/>
@@ -271,7 +278,7 @@
 			<span class="mb-1 block font-medium">{$_('manual_entry.notes_label')}</span>
 			<textarea
 				bind:value={notes}
-				class="w-full rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+				class="w-full rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 				placeholder={$_('manual_entry.notes_placeholder')}
 				rows="2"></textarea>
 		</label>

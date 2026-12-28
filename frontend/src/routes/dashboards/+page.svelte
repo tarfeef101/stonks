@@ -159,19 +159,21 @@
 		{/if}
 		{#if dashboards.length === 0}
 			<!-- No dashboards yet: the add row below creates one. -->
-			<div class="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
+			<div
+				class="rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+			>
 				<p class="text-sm text-zinc-500 dark:text-zinc-400">{$_('dashboards.empty')}</p>
 			</div>
 		{:else}
 			<div class="space-y-2">
 				{#each dashboards as d (d.id)}
 					<div
-						class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4"
+						class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
 					>
 						<div class="flex min-w-0 flex-1 flex-wrap items-baseline gap-3">
 							{#if renamingId === d.id}
 								<input
-									class="w-full min-w-48 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5 text-sm"
+									class="w-full min-w-48 rounded-md border border-zinc-300 px-3 py-1.5 text-sm dark:border-zinc-700"
 									bind:value={draftName}
 									use:autofocus
 									onkeydown={(e) => {
@@ -185,17 +187,17 @@
 							{/if}
 							<span class="text-sm text-zinc-500 dark:text-zinc-400"
 								>{$_('dashboards.widget_count', { values: { n: d.widget_count } })}</span
-								>
+							>
 						</div>
 						<div class="flex shrink-0 items-center gap-3">
 							<a
 								href={resolve('/dashboards/[id]', { id: d.id })}
-								class="text-sm font-medium text-zinc-600 dark:text-zinc-400 underline hover:text-zinc-900 dark:hover:text-zinc-100"
+								class="text-sm font-medium text-zinc-600 underline hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
 							>
 								{$_('dashboards.open')}
 							</a>
 							<button
-								class="text-sm font-medium text-zinc-600 dark:text-zinc-400 underline hover:text-zinc-900 dark:hover:text-zinc-100"
+								class="text-sm font-medium text-zinc-600 underline hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
 								type="button"
 								aria-label={$_('dashboards.rename')}
 								onclick={() => startRename(d)}
@@ -203,7 +205,7 @@
 								{$_('dashboards.rename')}
 							</button>
 							<button
-								class="text-sm font-medium text-red-600 dark:text-red-400 underline hover:text-red-700 dark:hover:text-red-400"
+								class="text-sm font-medium text-red-600 underline hover:text-red-700 dark:text-red-400 dark:hover:text-red-400"
 								type="button"
 								aria-label={$_('dashboards.delete')}
 								onclick={() => void removeDashboard(d)}
@@ -219,10 +221,10 @@
 		<!-- Add row: a new dashboard (name; the widgets are added on
 		     its editor page). -->
 		<div
-			class="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4"
+			class="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-zinc-300 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900"
 		>
 			<input
-				class="w-64 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5 text-sm"
+				class="w-64 rounded-md border border-zinc-300 px-3 py-1.5 text-sm dark:border-zinc-700"
 				bind:value={newName}
 				placeholder={$_('dashboards.new_dashboard_placeholder')}
 				onkeydown={(e) => {
@@ -230,7 +232,7 @@
 				}}
 			/>
 			<button
-				class="rounded-md border border-zinc-300 dark:border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+				class="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
 				type="button"
 				onclick={() => void addDashboard()}
 			>

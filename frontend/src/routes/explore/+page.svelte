@@ -126,8 +126,7 @@
 			chart: explore.chart,
 			group: explore.group
 		});
-		const path = window.location.pathname;
-		const search = qs !== '' ? `?${qs}` : '';
+		const search: `?${string}` | '' = qs !== '' ? `?${qs}` : '';
 		// goto, not a raw history.replaceState: the raw call trips
 		// SvelteKit's history_api_conflict warning and desyncs the
 		// router's view of the URL. shallow skips navigation entirely
@@ -138,7 +137,10 @@
 		// a shallow update leaves scroll and focus alone). The guard
 		// skips the call when the URL is already canonical.
 		if (window.location.search !== search) {
-			void goto(`${path}${search}`, { replace: true, shallow: true });
+			// Resolve the page's own route with the query embedded: a bare
+			// `goto(search)` (search-only) resolves against the base path
+			// and would drop the pathname.
+			void goto(resolve(`/explore${search}`), { replace: true, shallow: true });
 		}
 		// Remember the full last settings (the canonical string of ALL
 		// fields; '' reopens the defaults). A write failure (private
@@ -279,7 +281,7 @@
 					content: tileState,
 					span: 4
 				});
-				await goto(`/dashboards/${saveToId}`);
+				await goto(resolve('/dashboards/[id]', { id: saveToId }));
 				return;
 			}
 			const target = saveDashboards.find((d) => d.id === saveDashId);
@@ -423,8 +425,7 @@
 	/** Deletes the saved view (confirm-gated). Widgets keep their own
 	 * copy of the state, so nothing else is affected. */
 	async function deleteView(v: SavedView): Promise<void> {
-		if (!window.confirm($_('explore.view_delete_confirm', { values: { name: v.name } })))
-			return;
+		if (!window.confirm($_('explore.view_delete_confirm', { values: { name: v.name } }))) return;
 		viewError = null;
 		try {
 			await deleteSavedView(v.id);
@@ -535,7 +536,12 @@
 	// and re-selecting the full set canonicalizes back to the empty
 	// selection so URLs stay clean and later-created accounts/categories
 	// are included automatically.
-	function toggleSelection(current: string[], all: string[], id: string, checked: boolean): string[] {
+	function toggleSelection(
+		current: string[],
+		all: string[],
+		id: string,
+		checked: boolean
+	): string[] {
 		let next: string[];
 		if (checked) {
 			next = current.includes(id) ? current : [...current, id];
@@ -552,12 +558,28 @@
 
 	function toggleAccount(id: string, checked: boolean): void {
 		selectionTick++;
-		explore = { ...explore, account: toggleSelection(explore.account, accounts.map((a) => a.id), id, checked) };
+		explore = {
+			...explore,
+			account: toggleSelection(
+				explore.account,
+				accounts.map((a) => a.id),
+				id,
+				checked
+			)
+		};
 	}
 
 	function toggleCategory(id: string, checked: boolean): void {
 		selectionTick++;
-		explore = { ...explore, category: toggleSelection(explore.category, ['none', ...categories.map((c) => c.id)], id, checked) };
+		explore = {
+			...explore,
+			category: toggleSelection(
+				explore.category,
+				['none', ...categories.map((c) => c.id)],
+				id,
+				checked
+			)
+		};
 	}
 
 	function resetFilters(): void {
@@ -596,13 +618,17 @@
 		     all → net (derived in the ExploreView). min/max are raw
 		     text — a bad value is a server 400 shown verbatim; with a
 		     Type set they are absolute magnitudes. -->
-		<div class="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
-			<p class="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase">{$_('explore.filter_title')}</p>
+		<div
+			class="rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+		>
+			<p class="text-xs font-medium text-zinc-500 uppercase dark:text-zinc-400">
+				{$_('explore.filter_title')}
+			</p>
 			<div class="mt-3 flex flex-wrap items-end gap-4">
 				<label class="block text-sm">
 					<span class="mb-1 block font-medium">{$_('explore.preset_label')}</span>
 					<select
-						class="w-40 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+						class="w-40 rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 						value={currentPreset()}
 						onchange={(e) => applyPreset(e.currentTarget.value)}
 					>
@@ -616,7 +642,7 @@
 					<span class="mb-1 block font-medium">{$_('explore.date_from')}</span>
 					<input
 						type="date"
-						class="rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+						class="rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 						bind:value={explore.from}
 					/>
 				</label>
@@ -624,7 +650,7 @@
 					<span class="mb-1 block font-medium">{$_('explore.date_to')}</span>
 					<input
 						type="date"
-						class="rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+						class="rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 						bind:value={explore.to}
 					/>
 				</label>
@@ -640,14 +666,18 @@
 										type="checkbox"
 										class="accent-zinc-700 dark:accent-zinc-300"
 										checked={explore.account.length === 0 || explore.account.includes(a.id)}
-										onchange={(e) => toggleAccount(a.id, (e.currentTarget as HTMLInputElement).checked)}
+										onchange={(e) =>
+											toggleAccount(a.id, (e.currentTarget as HTMLInputElement).checked)}
 									/>
 									<span class="truncate">{a.name}</span>
 								</label>
 							{/each}
 						{/key}
 					</div>
-					<a class="mt-1 block text-xs text-zinc-500 dark:text-zinc-400 underline" href={resolve('/settings#accounts')}>
+					<a
+						class="mt-1 block text-xs text-zinc-500 underline dark:text-zinc-400"
+						href={resolve('/settings#accounts')}
+					>
 						{$_('common.manage_accounts')}
 					</a>
 				</div>
@@ -662,7 +692,8 @@
 									type="checkbox"
 									class="accent-zinc-700 dark:accent-zinc-300"
 									checked={explore.category.length === 0 || explore.category.includes('none')}
-									onchange={(e) => toggleCategory('none', (e.currentTarget as HTMLInputElement).checked)}
+									onchange={(e) =>
+										toggleCategory('none', (e.currentTarget as HTMLInputElement).checked)}
 								/>
 								<span class="truncate">{$_('explore.category_uncategorized')}</span>
 							</label>
@@ -672,7 +703,8 @@
 										type="checkbox"
 										class="accent-zinc-700 dark:accent-zinc-300"
 										checked={explore.category.length === 0 || explore.category.includes(c.id)}
-										onchange={(e) => toggleCategory(c.id, (e.currentTarget as HTMLInputElement).checked)}
+										onchange={(e) =>
+											toggleCategory(c.id, (e.currentTarget as HTMLInputElement).checked)}
 									/>
 									<span class="truncate">{c.name}</span>
 								</label>
@@ -681,17 +713,33 @@
 					</div>
 				</div>
 				<label class="block text-sm">
-					<span class="mb-1 block font-medium">{$_(explore.sign === 'spending' ? 'explore.min_spend_label' : explore.sign === 'income' ? 'explore.min_income_label' : 'explore.min_label')}</span>
+					<span class="mb-1 block font-medium"
+						>{$_(
+							explore.sign === 'spending'
+								? 'explore.min_spend_label'
+								: explore.sign === 'income'
+									? 'explore.min_income_label'
+									: 'explore.min_label'
+						)}</span
+					>
 					<input
-						class="w-28 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+						class="w-28 rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 						inputmode="decimal"
 						bind:value={explore.min}
 					/>
 				</label>
 				<label class="block text-sm">
-					<span class="mb-1 block font-medium">{$_(explore.sign === 'spending' ? 'explore.max_spend_label' : explore.sign === 'income' ? 'explore.max_income_label' : 'explore.max_label')}</span>
+					<span class="mb-1 block font-medium"
+						>{$_(
+							explore.sign === 'spending'
+								? 'explore.max_spend_label'
+								: explore.sign === 'income'
+									? 'explore.max_income_label'
+									: 'explore.max_label'
+						)}</span
+					>
 					<input
-						class="w-28 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+						class="w-28 rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 						inputmode="decimal"
 						bind:value={explore.max}
 					/>
@@ -699,7 +747,7 @@
 				<label class="block text-sm">
 					<span class="mb-1 block font-medium">{$_('explore.type_label')}</span>
 					<select
-						class="w-36 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+						class="w-36 rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 						value={explore.sign}
 						onchange={(e) => (explore = { ...explore, sign: e.currentTarget.value })}
 					>
@@ -711,12 +759,12 @@
 				<label class="block text-sm">
 					<span class="mb-1 block font-medium">{$_('explore.search_label')}</span>
 					<input
-						class="w-48 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+						class="w-48 rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 						bind:value={explore.q}
 					/>
 				</label>
 				<button
-					class="rounded-md border border-zinc-300 dark:border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+					class="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
 					type="button"
 					onclick={resetFilters}
 				>
@@ -730,15 +778,17 @@
 		     plus the "Save to dashboard" button (which opens the inline
 		     save panel). The row count and the 1000-row cap note render
 		     inside the ExploreView (below). -->
-		<div class="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
+		<div
+			class="rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+		>
 			<div class="flex flex-wrap items-end gap-4">
-				<p class="self-center text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase">
+				<p class="self-center text-xs font-medium text-zinc-500 uppercase dark:text-zinc-400">
 					{$_('explore.view_title')}
 				</p>
 				<label class="block text-sm">
 					<span class="mb-1 block font-medium">{$_('explore.chart_label')}</span>
 					<select
-						class="w-32 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+						class="w-32 rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 						value={explore.chart}
 						onchange={(e) =>
 							(explore = { ...explore, chart: e.currentTarget.value as ExploreState['chart'] })}
@@ -752,7 +802,7 @@
 				<label class="block text-sm">
 					<span class="mb-1 block font-medium">{$_('explore.group_label')}</span>
 					<select
-						class="w-36 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+						class="w-36 rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 						value={explore.group}
 						onchange={(e) =>
 							(explore = { ...explore, group: e.currentTarget.value as ExploreState['group'] })}
@@ -764,14 +814,14 @@
 					</select>
 				</label>
 				<button
-					class="rounded-md border border-zinc-300 dark:border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+					class="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
 					type="button"
 					onclick={toggleSavePanel}
 				>
 					{$_('explore.save_to_dashboard')}
 				</button>
 				<button
-					class="rounded-md border border-zinc-300 dark:border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+					class="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
 					type="button"
 					onclick={toggleViewsPanel}
 				>
@@ -791,11 +841,9 @@
 				     also creates the named saved view,
 				     then returns to the dashboard. -->
 				{@const handoff = saveToId !== ''}
-				{@const lockedDash = handoff
-					? saveDashboards.find((d) => d.id === saveToId)
-					: undefined}
+				{@const lockedDash = handoff ? saveDashboards.find((d) => d.id === saveToId) : undefined}
 				<div
-					class="mt-4 flex flex-wrap items-end gap-3 border-t border-zinc-200 dark:border-zinc-800 pt-4"
+					class="mt-4 flex flex-wrap items-end gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-800"
 				>
 					{#if handoff}
 						{#if lockedDash !== undefined}
@@ -807,7 +855,7 @@
 						<label class="block text-sm">
 							<span class="mb-1 block font-medium">{$_('explore.save_dashboard')}</span>
 							<select
-								class="w-56 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+								class="w-56 rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 								bind:value={saveDashId}
 							>
 								{#each saveDashboards as d (d.id)}
@@ -819,7 +867,7 @@
 						<label class="block text-sm">
 							<span class="mb-1 block font-medium">{$_('explore.save_new_dashboard')}</span>
 							<input
-								class="w-56 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+								class="w-56 rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 								bind:value={newDashName}
 								placeholder={$_('explore.save_new_dashboard_placeholder')}
 							/>
@@ -828,20 +876,20 @@
 					<label class="block text-sm">
 						<span class="mb-1 block font-medium">{$_('explore.save_name')}</span>
 						<input
-							class="w-56 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+							class="w-56 rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 							bind:value={saveName}
 							placeholder={$_('explore.save_name_placeholder')}
 						/>
 					</label>
 					<button
-						class="rounded-md border border-zinc-300 dark:border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+						class="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
 						type="button"
 						onclick={() => void saveToDashboard()}
 					>
 						{$_('explore.save_button')}
 					</button>
 					<button
-						class="self-center text-sm font-medium text-zinc-600 dark:text-zinc-400 underline"
+						class="self-center text-sm font-medium text-zinc-600 underline dark:text-zinc-400"
 						type="button"
 						onclick={closeSavePanel}
 					>
@@ -853,27 +901,25 @@
 				<!-- The saved-views panel (round 16): name + save the
 				     current view, then the list — per row Open /
 				     Update / Rename (inline) / Delete. -->
-				<div
-					class="mt-4 border-t border-zinc-200 dark:border-zinc-800 pt-4"
-				>
+				<div class="mt-4 border-t border-zinc-200 pt-4 dark:border-zinc-800">
 					<div class="flex flex-wrap items-end gap-3">
 						<label class="block text-sm">
 							<span class="mb-1 block font-medium">{$_('explore.view_name')}</span>
 							<input
-								class="w-56 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+								class="w-56 rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 								bind:value={newViewName}
 								placeholder={$_('explore.view_name_placeholder')}
 							/>
 						</label>
 						<button
-							class="rounded-md border border-zinc-300 dark:border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+							class="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
 							type="button"
 							onclick={() => void saveView()}
 						>
 							{$_('explore.view_save_button')}
 						</button>
 						<button
-							class="self-center text-sm font-medium text-zinc-600 dark:text-zinc-400 underline"
+							class="self-center text-sm font-medium text-zinc-600 underline dark:text-zinc-400"
 							type="button"
 							onclick={closeViewsPanel}
 						>
@@ -890,7 +936,7 @@
 								<li class="flex flex-wrap items-center gap-2">
 									{#if renameId === v.id}
 										<input
-											class="w-48 rounded-md border border-zinc-300 dark:border-zinc-700 px-2 py-1 text-sm"
+											class="w-48 rounded-md border border-zinc-300 px-2 py-1 text-sm dark:border-zinc-700"
 											bind:value={renameDraft}
 											use:autofocus
 											onkeydown={(e) => {
@@ -902,28 +948,28 @@
 										<span class="text-sm font-medium">{v.name}</span>
 									{/if}
 									<button
-										class="rounded-md border border-zinc-300 dark:border-zinc-700 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+										class="rounded-md border border-zinc-300 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
 										type="button"
 										onclick={() => openView(v)}
 									>
 										{$_('explore.view_open')}
 									</button>
 									<button
-										class="rounded-md border border-zinc-300 dark:border-zinc-700 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+										class="rounded-md border border-zinc-300 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
 										type="button"
 										onclick={() => void updateView(v)}
 									>
 										{$_('explore.view_update')}
 									</button>
 									<button
-										class="rounded-md border border-zinc-300 dark:border-zinc-700 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+										class="rounded-md border border-zinc-300 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
 										type="button"
 										onclick={() => startRename(v)}
 									>
 										{$_('explore.view_rename')}
 									</button>
 									<button
-										class="rounded-md border border-zinc-300 dark:border-zinc-700 px-2.5 py-1 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+										class="rounded-md border border-zinc-300 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-red-400 dark:hover:bg-zinc-800"
 										type="button"
 										onclick={() => void deleteView(v)}
 									>

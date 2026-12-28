@@ -188,7 +188,9 @@ export function login(returnTo?: string): void {
 			// memoized — client() above already awaited it, so this is
 			// not an extra request.
 			const cfg = await getPublicConfig();
-			const options = cfg.oidc.audience ? { extraQueryParams: { audience: cfg.oidc.audience } } : {};
+			const options = cfg.oidc.audience
+				? { extraQueryParams: { audience: cfg.oidc.audience } }
+				: {};
 			return c.signinRedirect(options);
 		})
 		.catch(() => {

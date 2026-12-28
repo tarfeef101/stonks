@@ -627,7 +627,10 @@
 		next.splice(Math.min(Math.max(m.drop, 0), rest.length), 0, moved);
 		opError = null;
 		try {
-			await setWidgetOrder(dashboardId, next.map((x) => x.id));
+			await setWidgetOrder(
+				dashboardId,
+				next.map((x) => x.id)
+			);
 			widgets = next.map((x, k) => ({ ...x, sort_order: k + 1 }));
 		} catch (e) {
 			opError = envelopeMessage(e);
@@ -684,7 +687,10 @@
 		[next[i], next[j]] = [next[j], next[i]];
 		opError = null;
 		try {
-			await setWidgetOrder(dashboardId, next.map((x) => x.id));
+			await setWidgetOrder(
+				dashboardId,
+				next.map((x) => x.id)
+			);
 			widgets = next.map((x, k) => ({ ...x, sort_order: k + 1 }));
 		} catch (e) {
 			opError = envelopeMessage(e);
@@ -824,7 +830,7 @@
 				// The Explore page's save panel opens pre-aimed at
 				// this dashboard; saving there creates the named
 				// saved view AND this tile, then returns the caller.
-				await goto(`/explore?save_to=${encodeURIComponent(dashboardId)}`);
+				await goto(resolve(`/explore?save_to=${encodeURIComponent(dashboardId)}`));
 				return;
 			}
 			let name = '';
@@ -894,7 +900,7 @@
 	<div class="flex flex-wrap items-center gap-3">
 		<a
 			href={resolve('/dashboards')}
-			class="text-sm font-medium text-zinc-500 dark:text-zinc-400 underline hover:text-zinc-900 dark:hover:text-zinc-100"
+			class="text-sm font-medium text-zinc-500 underline hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
 		>
 			{$_('dashboards.heading')}
 		</a>
@@ -906,7 +912,7 @@
 				<label class="flex items-center gap-1.5">
 					<span class="font-medium">{$_('dashboards.preset_label')}</span>
 					<select
-						class="w-40 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+						class="w-40 rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 						value={currentPreset()}
 						onchange={(e) => applyPreset(e.currentTarget.value)}
 					>
@@ -920,7 +926,7 @@
 					<span class="font-medium">{$_('dashboards.range_from')}</span>
 					<input
 						type="date"
-						class="rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+						class="rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 						bind:value={rangeFrom}
 					/>
 				</label>
@@ -928,7 +934,7 @@
 					<span class="font-medium">{$_('dashboards.range_to')}</span>
 					<input
 						type="date"
-						class="rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+						class="rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 						bind:value={rangeTo}
 					/>
 				</label>
@@ -963,7 +969,7 @@
 		     focused, so the body — a markdown card's own `# Title`
 		     heading foremost — fills the whole card. -->
 		<div
-			class="relative grid grid-cols-1 gap-4 md:grid-cols-12 md:auto-rows-[120px] {dragMove !== null
+			class="relative grid grid-cols-1 gap-4 md:auto-rows-[120px] md:grid-cols-12 {dragMove !== null
 				? 'rounded-lg ring-2 ring-sky-500/40'
 				: ''}"
 			bind:this={gridEl}
@@ -979,11 +985,13 @@
 				     from the positional count. -->
 				<div
 					data-widget-id={w.id}
-					class="group relative flex flex-col rounded-lg {spanClass(fp.span)} {rowSpanClass(fp.rowSpan)} {moving
+					class="group relative flex flex-col rounded-lg {spanClass(fp.span)} {rowSpanClass(
+						fp.rowSpan
+					)} {moving
 						? 'border-2 border-dashed border-sky-500/60 bg-sky-500/5'
 						: dragging?.id === w.id
-							? 'border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 ring-1 ring-sky-500/70'
-							: 'border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900'}"
+							? 'border border-zinc-200 bg-white ring-1 ring-sky-500/70 dark:border-zinc-800 dark:bg-zinc-900'
+							: 'border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900'}"
 				>
 					<!-- Compact head (rounds 7 + 13): name (truncated) + kind
 					     badge, then the ⋯ overflow menu — the controls no
@@ -1004,12 +1012,12 @@
 					     row itself, which would beat the row's own
 					     px/py. -->
 					<div
-						class="flex cursor-grab touch-none items-center gap-2 border-b border-zinc-200 dark:border-zinc-800 active:cursor-grabbing {moving
+						class="flex cursor-grab touch-none items-center gap-2 border-b border-zinc-200 active:cursor-grabbing dark:border-zinc-800 {moving
 							? 'hidden'
 							: w.name === ''
 								? menuId === w.id || editingId === w.id
 									? ''
-									: 'sr-only group-hover:not-sr-only group-focus-within:not-sr-only'
+									: 'sr-only group-focus-within:not-sr-only group-hover:not-sr-only'
 								: ''}"
 						role="group"
 						aria-label={$_('dashboards.widget_drag_move')}
@@ -1019,7 +1027,7 @@
 						<div class="flex min-w-0 flex-1 items-center gap-2 px-3 py-1.5">
 							{#if editingId === w.id}
 								<input
-									class="min-w-0 flex-1 rounded-md border border-zinc-300 dark:border-zinc-700 px-2 py-1 text-sm"
+									class="min-w-0 flex-1 rounded-md border border-zinc-300 px-2 py-1 text-sm dark:border-zinc-700"
 									bind:value={draftName}
 									use:autofocus
 									aria-label={$_('dashboards.widget_name')}
@@ -1032,33 +1040,33 @@
 								<!-- Nameless widget: the markdown body can
 								     carry the "title" — a muted placeholder
 								     stands in here. -->
-								<h2 class="truncate text-sm font-semibold text-zinc-400 dark:text-zinc-500 italic">
+								<h2 class="truncate text-sm font-semibold text-zinc-400 italic dark:text-zinc-500">
 									{$_('dashboards.widget_untitled')}
 								</h2>
 							{:else}
 								<h2 class="truncate text-sm font-semibold">{w.name}</h2>
 								<span
-									class="shrink-0 rounded bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 text-xs text-zinc-500 dark:text-zinc-400"
+									class="shrink-0 rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
 								>
 									{w.kind === 'explore'
 										? $_('dashboards.kind_explore')
 										: w.kind === 'savings'
 											? $_('dashboards.kind_savings')
-										: $_('dashboards.kind_markdown')}
+											: $_('dashboards.kind_markdown')}
 								</span>
 							{/if}
 						</div>
 						<div class="flex shrink-0 items-center gap-2 py-1.5 pr-3">
 							{#if editingId === w.id}
 								<button
-									class="shrink-0 font-medium text-emerald-600 dark:text-emerald-400 underline"
+									class="shrink-0 font-medium text-emerald-600 underline dark:text-emerald-400"
 									type="button"
 									onclick={() => void saveEdit(w)}
 								>
 									{$_('dashboards.widget_save')}
 								</button>
 								<button
-									class="shrink-0 font-medium text-zinc-600 dark:text-zinc-400 underline"
+									class="shrink-0 font-medium text-zinc-600 underline dark:text-zinc-400"
 									type="button"
 									onclick={cancelEdit}
 								>
@@ -1067,7 +1075,7 @@
 							{:else}
 								<div class="relative shrink-0">
 									<button
-										class="rounded-md px-1.5 py-0.5 text-base leading-none text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+										class="rounded-md px-1.5 py-0.5 text-base leading-none text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
 										type="button"
 										aria-label={$_('dashboards.widget_menu')}
 										aria-expanded={menuId === w.id}
@@ -1084,13 +1092,13 @@
 											onclick={() => (menuId = null)}
 										></div>
 										<div
-											class="absolute right-0 top-full z-30 mt-1 w-48 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 py-1 shadow-lg"
+											class="absolute top-full right-0 z-30 mt-1 w-48 rounded-md border border-zinc-200 bg-white py-1 shadow-lg dark:border-zinc-800 dark:bg-zinc-900"
 											role="menu"
 										>
 											{#if w.kind === 'explore'}
 												<a
-													href={resolve('/explore') + '?' + serializeStateForLink(parseState(w.content))}
-													class="block px-3 py-1.5 text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+													href={resolve(`/explore?${serializeStateForLink(parseState(w.content))}`)}
+													class="block px-3 py-1.5 text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
 													role="menuitem"
 													onclick={() => (menuId = null)}
 												>
@@ -1103,7 +1111,7 @@
 											>
 												{$_('dashboards.widget_width')}
 												<select
-													class="rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-1.5 py-0.5 text-xs"
+													class="rounded-md border border-zinc-300 bg-white px-1.5 py-0.5 text-xs dark:border-zinc-700 dark:bg-zinc-900"
 													value={fp.span}
 													aria-label={$_('dashboards.widget_width')}
 													onchange={(e) => {
@@ -1121,7 +1129,7 @@
 											>
 												{$_('dashboards.widget_height')}
 												<select
-													class="rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-1.5 py-0.5 text-xs"
+													class="rounded-md border border-zinc-300 bg-white px-1.5 py-0.5 text-xs dark:border-zinc-700 dark:bg-zinc-900"
 													value={fp.rowSpan}
 													aria-label={$_('dashboards.widget_height')}
 													onchange={(e) => {
@@ -1130,13 +1138,14 @@
 													}}
 												>
 													{#each HEIGHT_OPTIONS as n (n)}
-														<option value={n}>{$_('dashboards.height_n', { values: { n } })}</option>
+														<option value={n}>{$_('dashboards.height_n', { values: { n } })}</option
+														>
 													{/each}
 												</select>
 											</label>
 											<div class="my-1 border-t border-zinc-200 dark:border-zinc-800"></div>
 											<button
-												class="block w-full px-3 py-1.5 text-left text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:text-zinc-400 disabled:hover:bg-transparent dark:disabled:text-zinc-600"
+												class="block w-full px-3 py-1.5 text-left text-sm text-zinc-700 hover:bg-zinc-100 disabled:text-zinc-400 disabled:hover:bg-transparent dark:text-zinc-300 dark:hover:bg-zinc-800 dark:disabled:text-zinc-600"
 												type="button"
 												role="menuitem"
 												aria-label={$_('dashboards.widget_move_left')}
@@ -1149,7 +1158,7 @@
 												{$_('dashboards.widget_move_left')}
 											</button>
 											<button
-												class="block w-full px-3 py-1.5 text-left text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:text-zinc-400 disabled:hover:bg-transparent dark:disabled:text-zinc-600"
+												class="block w-full px-3 py-1.5 text-left text-sm text-zinc-700 hover:bg-zinc-100 disabled:text-zinc-400 disabled:hover:bg-transparent dark:text-zinc-300 dark:hover:bg-zinc-800 dark:disabled:text-zinc-600"
 												type="button"
 												role="menuitem"
 												aria-label={$_('dashboards.widget_move_right')}
@@ -1163,7 +1172,7 @@
 											</button>
 											<div class="my-1 border-t border-zinc-200 dark:border-zinc-800"></div>
 											<button
-												class="block w-full px-3 py-1.5 text-left text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+												class="block w-full px-3 py-1.5 text-left text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
 												type="button"
 												role="menuitem"
 												aria-label={$_('dashboards.widget_edit')}
@@ -1175,7 +1184,7 @@
 												{$_('dashboards.widget_edit')}
 											</button>
 											<button
-												class="block w-full px-3 py-1.5 text-left text-sm text-red-600 dark:text-red-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+												class="block w-full px-3 py-1.5 text-left text-sm text-red-600 hover:bg-zinc-100 dark:text-red-400 dark:hover:bg-zinc-800"
 												type="button"
 												role="menuitem"
 												aria-label={$_('dashboards.widget_delete')}
@@ -1195,29 +1204,26 @@
 					<div class="min-h-0 flex-1 overflow-y-auto p-3 {moving ? 'hidden' : ''}">
 						{#if editingId === w.id && w.kind === 'markdown'}
 							<textarea
-								class="w-full min-h-32 rounded-md border border-zinc-300 dark:border-zinc-700 px-2 py-1.5 font-mono text-xs"
+								class="min-h-32 w-full rounded-md border border-zinc-300 px-2 py-1.5 font-mono text-xs dark:border-zinc-700"
 								bind:value={draftContent}
 								onkeydown={(e) => {
 									if (e.key === 'Escape') cancelEdit();
 									if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) void saveEdit(w);
-								}}
-							></textarea>
+								}}></textarea>
 						{:else if w.kind === 'explore'}
 							<!-- The page range overrides the state's
 							     dates (round 20): new tiles carry no
 							     range at all; a legacy tile's stored
 							     dates are ignored while the picker
 							     speaks. -->
-							<ExploreView
-								state={parseState(w.content)}
-								names={names}
-								rangeFrom={rangeFrom}
-								rangeTo={rangeTo}
-							/>
+							<ExploreView state={parseState(w.content)} {names} {rangeFrom} {rangeTo} />
 						{:else if w.kind === 'savings'}
 							<SavingsWidget content={w.content} />
 						{:else if w.kind === 'markdown'}
-							<article class="prose prose-sm dark:prose-invert">{@html renderMarkdown(w.content)}</article>
+							<article class="prose prose-sm dark:prose-invert">
+								<!-- eslint-disable-next-line svelte/no-at-html-tags — safe: renderMarkdown() sanitizes via a strict DOMPurify allowlist (ALLOWED_TAGS, href-only attrs, scheme-locked URIs, no data-attrs); replacing it with static markup would degrade the markdown — see src/lib/markdown.ts -->
+								{@html renderMarkdown(w.content)}
+							</article>
 						{/if}
 					</div>
 					<!-- Drag-resize handles (round 7): right edge = width,
@@ -1243,7 +1249,7 @@
 						onpointerdown={(e) => startDrag(e, w, 'y')}
 					></div>
 					<div
-						class="absolute -bottom-[6px] -right-[6px] h-3 w-3 cursor-nwse-resize touch-none {moving
+						class="absolute -right-[6px] -bottom-[6px] h-3 w-3 cursor-nwse-resize touch-none {moving
 							? 'hidden'
 							: ''}"
 						role="separator"
@@ -1252,9 +1258,9 @@
 					></div>
 				</div>
 			{:else}
-				<p class="text-sm text-zinc-500 dark:text-zinc-400 md:col-span-12"
-					>{$_('dashboards.no_widgets')}</p
-				>
+				<p class="text-sm text-zinc-500 md:col-span-12 dark:text-zinc-400">
+					{$_('dashboards.no_widgets')}
+				</p>
 			{/each}
 			<!-- The grid's bounds while a drag-move is live
 			     (rounds 11-12): the ring on the grid above is the
@@ -1271,10 +1277,7 @@
 			     target. md+ only — below md the grid is one
 			     stacked column. -->
 			{#if dragMove !== null}
-				<div
-					class="pointer-events-none absolute inset-0 hidden md:block"
-					aria-hidden="true"
-				>
+				<div class="pointer-events-none absolute inset-0 hidden md:block" aria-hidden="true">
 					{#each gridSlots as slot (slot.left)}
 						<div
 							class="absolute inset-y-0 rounded-lg border border-sky-500/40 bg-sky-500/5"
@@ -1294,25 +1297,28 @@
 		{#if dragMove !== null && draggedWidget !== null && dragMove.width > 0}
 			{@const preview = draggedWidget.kind === 'markdown' ? ghostLine(draggedWidget) : ''}
 			<div
-				class="pointer-events-none fixed z-40 flex flex-col overflow-hidden rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 opacity-90 shadow-lg"
-				style="left: {dragMove.x - dragMove.dx}px; top: {dragMove.y - dragMove.dy}px; width: {dragMove.width}px; height: {dragMove.height}px;"
+				class="pointer-events-none fixed z-40 flex flex-col overflow-hidden rounded-lg border border-zinc-300 bg-white opacity-90 shadow-lg dark:border-zinc-700 dark:bg-zinc-900"
+				style="left: {dragMove.x - dragMove.dx}px; top: {dragMove.y -
+					dragMove.dy}px; width: {dragMove.width}px; height: {dragMove.height}px;"
 				aria-hidden="true"
 			>
-				<div class="flex min-w-0 items-center gap-2 border-b border-zinc-200 dark:border-zinc-800 px-3 py-1.5">
+				<div
+					class="flex min-w-0 items-center gap-2 border-b border-zinc-200 px-3 py-1.5 dark:border-zinc-800"
+				>
 					{#if draggedWidget.name === ''}
-						<h2 class="truncate text-sm font-semibold text-zinc-400 dark:text-zinc-500 italic">
+						<h2 class="truncate text-sm font-semibold text-zinc-400 italic dark:text-zinc-500">
 							{$_('dashboards.widget_untitled')}
 						</h2>
 					{:else}
 						<h2 class="truncate text-sm font-semibold">{draggedWidget.name}</h2>
 						<span
-							class="shrink-0 rounded bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 text-xs text-zinc-500 dark:text-zinc-400"
+							class="shrink-0 rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
 						>
 							{draggedWidget.kind === 'explore'
 								? $_('dashboards.kind_explore')
 								: draggedWidget.kind === 'savings'
 									? $_('dashboards.kind_savings')
-								: $_('dashboards.kind_markdown')}
+									: $_('dashboards.kind_markdown')}
 						</span>
 					{/if}
 				</div>
@@ -1333,7 +1339,7 @@
 		     the row. New tiles span 4 columns. -->
 		{#if adding}
 			<div
-				class="space-y-3 rounded-lg border border-dashed border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4"
+				class="space-y-3 rounded-lg border border-dashed border-zinc-300 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900"
 			>
 				<h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
 					{$_('dashboards.widget_add_title')}
@@ -1343,7 +1349,7 @@
 				{/if}
 				<div class="flex flex-wrap items-center gap-3">
 					<select
-						class="w-64 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5 text-sm"
+						class="w-64 rounded-md border border-zinc-300 px-3 py-1.5 text-sm dark:border-zinc-700"
 						value={addChoice}
 						onchange={onAddChoiceChange}
 						use:autofocus
@@ -1358,7 +1364,7 @@
 						<option value="savings">{$_('dashboards.widget_add_savings')}</option>
 					</select>
 					<button
-						class="rounded-md border border-zinc-300 dark:border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+						class="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
 						type="button"
 						disabled={addChoice === ''}
 						onclick={() => void submitAdd()}
@@ -1366,7 +1372,7 @@
 						{$_('dashboards.widget_add_button')}
 					</button>
 					<button
-						class="text-sm font-medium text-zinc-600 dark:text-zinc-400 underline"
+						class="text-sm font-medium text-zinc-600 underline dark:text-zinc-400"
 						type="button"
 						onclick={cancelAdd}
 					>
@@ -1379,7 +1385,7 @@
 					     markdown note. -->
 					<div class="space-y-3">
 						<input
-							class="w-64 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5 text-sm"
+							class="w-64 rounded-md border border-zinc-300 px-3 py-1.5 text-sm dark:border-zinc-700"
 							bind:value={addName}
 							placeholder={$_('dashboards.widget_name_placeholder')}
 							use:autofocus
@@ -1388,10 +1394,9 @@
 							}}
 						/>
 						<textarea
-							class="w-full min-h-32 rounded-md border border-zinc-300 dark:border-zinc-700 px-2 py-1.5 font-mono text-xs"
+							class="min-h-32 w-full rounded-md border border-zinc-300 px-2 py-1.5 font-mono text-xs dark:border-zinc-700"
 							bind:value={addContent}
-							placeholder={$_('dashboards.widget_content_placeholder')}
-						></textarea>
+							placeholder={$_('dashboards.widget_content_placeholder')}></textarea>
 					</div>
 				{/if}
 				{#if addChoice === 'savings'}
@@ -1400,7 +1405,7 @@
 					     JSON (the widget re-parses it to pick its view). -->
 					<div class="space-y-3">
 						<input
-							class="w-64 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5 text-sm"
+							class="w-64 rounded-md border border-zinc-300 px-3 py-1.5 text-sm dark:border-zinc-700"
 							bind:value={addName}
 							placeholder={$_('dashboards.widget_name_placeholder')}
 							use:autofocus
@@ -1412,21 +1417,25 @@
 							<label class="flex items-center gap-1.5">
 								<span class="font-medium">{$_('dashboards.widget_savings_view_label')}</span>
 								<select
-									class="rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+									class="rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 									bind:value={addSavingsView}
 								>
 									<option value="room">{$_('dashboards.widget_savings_view_room')}</option>
-									<option value="appreciation">{$_('dashboards.widget_savings_view_appreciation')}</option>
+									<option value="appreciation"
+										>{$_('dashboards.widget_savings_view_appreciation')}</option
+									>
 								</select>
 							</label>
 							{#if addSavingsView === 'appreciation'}
 								<label class="flex items-center gap-1.5">
 									<span class="font-medium">{$_('dashboards.widget_savings_account_label')}</span>
 									<select
-										class="rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+										class="rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 										bind:value={addSavingsAccount}
 									>
-										<option value="" disabled>{$_('dashboards.widget_savings_account_placeholder')}</option>
+										<option value="" disabled
+											>{$_('dashboards.widget_savings_account_placeholder')}</option
+										>
 										{#each planAccounts as a (a.id)}
 											<option value={a.id}>{a.name} ({a.currency})</option>
 										{/each}
@@ -1439,13 +1448,13 @@
 			</div>
 		{:else}
 			<div
-				class="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4"
+				class="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-zinc-300 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900"
 			>
 				<h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
 					{$_('dashboards.widget_add_title')}
 				</h2>
 				<button
-					class="rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5 text-sm"
+					class="rounded-md border border-zinc-300 px-3 py-1.5 text-sm dark:border-zinc-700"
 					type="button"
 					onclick={startAdd}
 				>

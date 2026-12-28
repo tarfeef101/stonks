@@ -219,7 +219,7 @@
 			<label class="block text-sm">
 				<span class="mb-1 block font-medium">{$_('summary.period_label')}</span>
 				<select
-					class="w-40 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+					class="w-40 rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 					value={period}
 					onchange={(e) => pickPeriod(e.currentTarget.value as Period)}
 				>
@@ -231,7 +231,7 @@
 			<label class="block text-sm">
 				<span class="mb-1 block font-medium">{$_('summary.account_label')}</span>
 				<select
-					class="w-64 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+					class="w-64 rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 					value={accountId}
 					onchange={(e) => (accountId = e.currentTarget.value)}
 				>
@@ -241,7 +241,10 @@
 					{/each}
 				</select>
 			</label>
-			<a class="pb-1.5 text-xs text-zinc-500 dark:text-zinc-400 underline" href={resolve('/settings#accounts')}>
+			<a
+				class="pb-1.5 text-xs text-zinc-500 underline dark:text-zinc-400"
+				href={resolve('/settings#accounts')}
+			>
 				{$_('common.manage_accounts')}
 			</a>
 		</div>
@@ -253,23 +256,45 @@
 		{:else if summary}
 			<!-- KPI cards: the raw API strings, verbatim. -->
 			<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-				<div class="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
-					<p class="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase">{$_('summary.kpi_spend')}</p>
-					<p class="mt-1 text-2xl font-semibold text-zinc-900 dark:text-zinc-100">{summary.totals.spend}</p>
+				<div
+					class="rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+				>
+					<p class="text-xs font-medium text-zinc-500 uppercase dark:text-zinc-400">
+						{$_('summary.kpi_spend')}
+					</p>
+					<p class="mt-1 text-2xl font-semibold text-zinc-900 dark:text-zinc-100">
+						{summary.totals.spend}
+					</p>
 				</div>
-				<div class="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
-					<p class="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase">{$_('summary.kpi_income')}</p>
-					<p class="mt-1 text-2xl font-semibold text-green-700 dark:text-green-400">{summary.totals.income}</p>
+				<div
+					class="rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+				>
+					<p class="text-xs font-medium text-zinc-500 uppercase dark:text-zinc-400">
+						{$_('summary.kpi_income')}
+					</p>
+					<p class="mt-1 text-2xl font-semibold text-green-700 dark:text-green-400">
+						{summary.totals.income}
+					</p>
 				</div>
-				<div class="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
-					<p class="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase">{$_('summary.kpi_net')}</p>
-					<p class="mt-1 text-2xl font-semibold text-zinc-900 dark:text-zinc-100">{summary.totals.net}</p>
+				<div
+					class="rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+				>
+					<p class="text-xs font-medium text-zinc-500 uppercase dark:text-zinc-400">
+						{$_('summary.kpi_net')}
+					</p>
+					<p class="mt-1 text-2xl font-semibold text-zinc-900 dark:text-zinc-100">
+						{summary.totals.net}
+					</p>
 				</div>
 			</div>
 
 			<!-- 6-period net sparkline (oldest → newest, no axis labels). -->
-			<div class="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
-				<p class="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase">{$_('summary.trend_title')}</p>
+			<div
+				class="rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+			>
+				<p class="text-xs font-medium text-zinc-500 uppercase dark:text-zinc-400">
+					{$_('summary.trend_title')}
+				</p>
 				{#if sparkPoints(summary.trend)}
 					<svg
 						viewBox="0 0 100 32"
@@ -293,8 +318,12 @@
 			</div>
 
 			<!-- Per-category spend vs the active budget target. -->
-			<div class="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
-				<p class="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase">{$_('summary.categories_title')}</p>
+			<div
+				class="rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+			>
+				<p class="text-xs font-medium text-zinc-500 uppercase dark:text-zinc-400">
+					{$_('summary.categories_title')}
+				</p>
 				{#if summary.groups.length === 0}
 					<p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">{$_('summary.empty')}</p>
 				{:else}
@@ -303,7 +332,7 @@
 							<li class="text-sm">
 								<div class="flex items-baseline justify-between gap-2">
 									<span class="font-medium">{groupName(g)}</span>
-									<span class="text-zinc-600 dark:text-zinc-400 tabular-nums">
+									<span class="text-zinc-600 tabular-nums dark:text-zinc-400">
 										{g.spend}{#if g.target !== null}
 											<span class="text-zinc-400"> / {g.target}</span>
 										{/if}
@@ -321,7 +350,9 @@
 									{/if}
 								</div>
 								{#if overTarget(g)}
-									<p class="mt-0.5 text-xs text-red-600 dark:text-red-400">{$_('summary.over_budget')}</p>
+									<p class="mt-0.5 text-xs text-red-600 dark:text-red-400">
+										{$_('summary.over_budget')}
+									</p>
 								{/if}
 							</li>
 						{/each}

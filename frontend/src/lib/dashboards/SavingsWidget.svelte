@@ -157,7 +157,7 @@
 	{:else}
 		<div class="p-4">
 			<table class="w-full text-sm">
-				<thead class="text-left text-xs text-zinc-500 dark:text-zinc-400 uppercase">
+				<thead class="text-left text-xs text-zinc-500 uppercase dark:text-zinc-400">
 					<tr class="border-b border-zinc-200 dark:border-zinc-800">
 						<th class="px-4 py-2">{$_('dashboards.widget_savings_plan_label')}</th>
 						<th class="px-4 py-2 text-right">
@@ -168,7 +168,7 @@
 				</thead>
 				<tbody>
 					{#each room.cards as card (card.plan_type + ':' + card.beneficiary)}
-						<tr class="border-b border-zinc-100 dark:border-zinc-800 last:border-0">
+						<tr class="border-b border-zinc-100 last:border-0 dark:border-zinc-800">
 							<td class="px-4 py-1.5">
 								{$_('savings.plan_' + card.plan_type)}
 								{#if card.beneficiary !== ''}
@@ -187,11 +187,11 @@
 					{/each}
 				</tbody>
 			</table>
-			<div class="flex justify-between border-t border-zinc-200 dark:border-zinc-800 pt-2 text-sm">
+			<div class="flex justify-between border-t border-zinc-200 pt-2 text-sm dark:border-zinc-800">
 				<span class="text-zinc-500 dark:text-zinc-400">{$_('savings.registered_total')}</span>
 				<span class="font-medium tabular-nums">{room.registered_total}</span>
 			</div>
-			<div class="flex justify-between border-t border-zinc-200 dark:border-zinc-800 pt-2 text-sm">
+			<div class="flex justify-between border-t border-zinc-200 pt-2 text-sm dark:border-zinc-800">
 				<span class="text-zinc-500 dark:text-zinc-400">{$_('savings.investment_total')}</span>
 				<span class="font-medium tabular-nums">{room.investment_total}</span>
 			</div>

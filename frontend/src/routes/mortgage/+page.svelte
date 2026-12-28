@@ -340,8 +340,13 @@
 		for (const ev of m.rate_events) if (ev.action === 're_amortize') base = ev.effective_date;
 		const d = new Date(`${base}T00:00:00Z`);
 		if (Number.isNaN(d.getTime())) return null;
-		d.setUTCFullYear(d.getUTCFullYear() + m.term_years);
-		return d.toISOString().slice(0, 10);
+		// Rebuild rather than mutate: the rule forbids setUTCFullYear()
+		// on a `new Date()`; Date.UTC() overflows an end-of-month day
+		// (e.g. Feb 29) the same way, so the result is identical.
+		const next = new Date(
+			Date.UTC(d.getUTCFullYear() + m.term_years, d.getUTCMonth(), d.getUTCDate())
+		);
+		return next.toISOString().slice(0, 10);
 	}
 
 	/** Compare the stored spec against the scenario, built by the pinned

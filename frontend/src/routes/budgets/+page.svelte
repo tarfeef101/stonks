@@ -396,13 +396,17 @@
 		<!-- New budget (always visible): name + period + a raw-text
 		     target input per active category (empty = no target for
 		     that category). -->
-		<div class="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
-			<p class="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase">{$_('budgets.new_budget')}</p>
+		<div
+			class="rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+		>
+			<p class="text-xs font-medium text-zinc-500 uppercase dark:text-zinc-400">
+				{$_('budgets.new_budget')}
+			</p>
 			<div class="mt-3 flex flex-wrap items-end gap-4">
 				<label class="block text-sm">
 					<span class="mb-1 block font-medium">{$_('budgets.name_label')}</span>
 					<input
-						class="w-56 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+						class="w-56 rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 						placeholder={$_('budgets.name_placeholder')}
 						bind:value={newName}
 					/>
@@ -410,7 +414,7 @@
 				<label class="block text-sm">
 					<span class="mb-1 block font-medium">{$_('budgets.period_label')}</span>
 					<select
-						class="w-40 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+						class="w-40 rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 						value={newPeriod}
 						onchange={(e) => (newPeriod = e.currentTarget.value as Period)}
 					>
@@ -435,7 +439,7 @@
 						<label class="block text-sm">
 							<span class="mb-1 block font-medium">{c.name}</span>
 							<input
-								class="w-28 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+								class="w-28 rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 								placeholder={$_('budgets.target_none')}
 								inputmode="decimal"
 								bind:value={newTargets[c.id]}
@@ -466,13 +470,19 @@
 						     read-only) or the current-period adherence
 						     against the budget's OWN targets plus the
 						     trailing 6-window history table. -->
-						<div class="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
+						<div
+							class="rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+						>
 							<div class="flex flex-wrap items-center gap-3">
 								<h2 class="text-lg font-semibold">{b.name}</h2>
-								<span class="rounded bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+								<span
+									class="rounded bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
+								>
 									{periodLabel(b.period)}
 								</span>
-								<label class="ml-auto flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+								<label
+									class="ml-auto flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400"
+								>
 									<input
 										type="checkbox"
 										checked={b.active}
@@ -483,14 +493,14 @@
 								</label>
 								{#if editingId !== b.id}
 									<button
-										class="rounded-md border border-zinc-300 dark:border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-50"
+										class="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
 										type="button"
 										onclick={() => startEdit(b)}
 									>
 										{$_('budgets.edit')}
 									</button>
 									<button
-										class="rounded-md border border-red-300 dark:border-red-900 px-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950 disabled:opacity-50"
+										class="rounded-md border border-red-300 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950"
 										disabled={busy[b.id]}
 										type="button"
 										onclick={() => void removeBudget(b)}
@@ -500,19 +510,19 @@
 								{/if}
 							</div>
 							{#if editingId === b.id}
-								<div class="mt-4 border-t border-zinc-100 dark:border-zinc-800 pt-4">
+								<div class="mt-4 border-t border-zinc-100 pt-4 dark:border-zinc-800">
 									<div class="flex flex-wrap items-end gap-4">
 										<label class="block text-sm">
 											<span class="mb-1 block font-medium">{$_('budgets.name_label')}</span>
 											<input
-												class="w-56 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+												class="w-56 rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 												bind:value={editName}
 											/>
 										</label>
 										<div class="block text-sm">
 											<span class="mb-1 block font-medium">{$_('budgets.period_label')}</span>
 											<span
-												class="inline-flex w-40 items-center rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 px-3 py-1.5 text-zinc-500 dark:text-zinc-400"
+												class="inline-flex w-40 items-center rounded-md border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-zinc-500 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400"
 											>
 												{periodLabel(b.period)}
 											</span>
@@ -526,7 +536,7 @@
 											{saving ? $_('budgets.saving') : $_('budgets.save')}
 										</button>
 										<button
-											class="rounded-md border border-zinc-300 dark:border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-50"
+											class="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
 											disabled={saving}
 											type="button"
 											onclick={cancelEdit}
@@ -543,7 +553,7 @@
 												<label class="block text-sm">
 													<span class="mb-1 block font-medium">{c.name}</span>
 													<input
-														class="w-28 rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+														class="w-28 rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 														placeholder={$_('budgets.target_none')}
 														inputmode="decimal"
 														bind:value={editTargets[c.id]}
@@ -552,7 +562,9 @@
 											{/each}
 										</div>
 									</div>
-									<p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">{$_('budgets.period_fixed')}</p>
+									<p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+										{$_('budgets.period_fixed')}
+									</p>
 									{#if editError}
 										<p class="mt-2 text-sm text-red-600 dark:text-red-400">{editError}</p>
 									{/if}
@@ -583,7 +595,7 @@
 										<li class="text-sm">
 											<div class="flex items-baseline justify-between gap-2">
 												<span class="font-medium">{c.name}</span>
-												<span class="text-zinc-600 dark:text-zinc-400 tabular-nums">
+												<span class="text-zinc-600 tabular-nums dark:text-zinc-400">
 													{rowSpend(b, c.id) ?? $_('budgets.no_tx')}
 													{#if d !== null}
 														<span class="text-zinc-400"> ({d}%)</span>
@@ -591,7 +603,9 @@
 													<span class="text-zinc-400"> / {b.targets[c.id]}</span>
 												</span>
 											</div>
-											<div class="mt-1 h-2 w-full overflow-hidden rounded bg-zinc-100 dark:bg-zinc-800">
+											<div
+												class="mt-1 h-2 w-full overflow-hidden rounded bg-zinc-100 dark:bg-zinc-800"
+											>
 												{#if rowPct(b, c.id) !== null}
 													<div
 														class="h-full rounded {rowOver(b, c.id)
@@ -602,9 +616,13 @@
 												{/if}
 											</div>
 											{#if rowOver(b, c.id)}
-												<p class="mt-0.5 text-xs text-red-600 dark:text-red-400">{$_('budgets.over')}</p>
+												<p class="mt-0.5 text-xs text-red-600 dark:text-red-400">
+													{$_('budgets.over')}
+												</p>
 											{:else if rowSpend(b, c.id) !== null}
-												<p class="mt-0.5 text-xs text-green-700 dark:text-green-400">{$_('budgets.under')}</p>
+												<p class="mt-0.5 text-xs text-green-700 dark:text-green-400">
+													{$_('budgets.under')}
+												</p>
 											{/if}
 										</li>
 									{/each}
@@ -624,7 +642,7 @@
 									 target figure (geometry); red = over
 									 the budget's own target for the
 									 category. -->
-								<p class="mt-4 text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase">
+								<p class="mt-4 text-xs font-medium text-zinc-500 uppercase dark:text-zinc-400">
 									{$_('budgets.history')}
 								</p>
 								{#if (summaries[b.period]?.trend ?? []).length === 0}
@@ -634,7 +652,7 @@
 										<table class="w-full text-sm">
 											<thead>
 												<tr
-													class="border-b border-zinc-200 dark:border-zinc-800 text-left text-xs text-zinc-500 dark:text-zinc-400 uppercase"
+													class="border-b border-zinc-200 text-left text-xs text-zinc-500 uppercase dark:border-zinc-800 dark:text-zinc-400"
 												>
 													<th class="py-1.5 pr-4">{periodLabel(b.period)}</th>
 													{#each targetCats(b) as c (c.id)}
@@ -644,7 +662,7 @@
 											</thead>
 											<tbody>
 												{#each summaries[b.period]?.trend ?? [] as p (p.from)}
-													<tr class="border-b border-zinc-100 dark:border-zinc-800 last:border-0">
+													<tr class="border-b border-zinc-100 last:border-0 dark:border-zinc-800">
 														<td class="py-1.5 pr-4 text-zinc-600 dark:text-zinc-400">
 															{windowName(p.from, b.period)}
 														</td>

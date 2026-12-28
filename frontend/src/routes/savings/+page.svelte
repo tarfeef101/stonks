@@ -176,13 +176,13 @@
 	// renders only when the joined list is non-empty. A null settings
 	// store leaves every currency non-default.
 	const nonCadNote = $derived.by(() => {
-		const currencies = new Set<string>();
+		const currencies: string[] = [];
 		for (const a of planAccounts) {
-			if (a.currency !== $settings?.default_currency) {
-				currencies.add(a.currency);
+			if (a.currency !== $settings?.default_currency && !currencies.includes(a.currency)) {
+				currencies.push(a.currency);
 			}
 		}
-		return [...currencies].sort().join(', ');
+		return currencies.sort().join(', ');
 	});
 
 	// The warning/note keys are built dynamically from the wire codes.
@@ -381,7 +381,6 @@
 
 		<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 			{#each view.cards as card (card.plan_type)}
-				{@const overrideRow = limits.find((l) => l.plan_type === card.plan_type)}
 				{@const cardAdjustments = adjustments.filter((a) => a.plan_type === card.plan_type)}
 				<div class={cardClass}>
 					<h2 class="text-lg font-semibold">
@@ -484,7 +483,7 @@
 						{/if}
 					</div>
 					{#if card.warnings.length > 0}
-						<div class="mt-3 border-t border-zinc-200 dark:border-zinc-800 pt-3">
+						<div class="mt-3 border-t border-zinc-200 pt-3 dark:border-zinc-800">
 							<p class="text-sm font-medium text-amber-600 dark:text-amber-400">
 								{$_('savings.warnings_title')}
 							</p>
@@ -498,7 +497,7 @@
 						</div>
 					{/if}
 					{#if card.notes.length > 0}
-						<div class="mt-3 border-t border-zinc-200 dark:border-zinc-800 pt-3">
+						<div class="mt-3 border-t border-zinc-200 pt-3 dark:border-zinc-800">
 							<p class="text-sm font-medium text-zinc-600 dark:text-zinc-400">
 								{$_('savings.notes_title')}
 							</p>
@@ -512,8 +511,8 @@
 						</div>
 					{/if}
 					{#if card.plan_type === 'rrsp' || card.plan_type === 'tfsa' || card.plan_type === 'fhsa'}
-						<div class="mt-3 border-t border-zinc-200 dark:border-zinc-800 pt-3">
-							<p class="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase">
+						<div class="mt-3 border-t border-zinc-200 pt-3 dark:border-zinc-800">
+							<p class="text-xs font-medium text-zinc-500 uppercase dark:text-zinc-400">
 								{$_('savings.override_title')}
 							</p>
 							<p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
@@ -553,8 +552,8 @@
 							{/if}
 						</div>
 					{/if}
-					<div class="mt-3 border-t border-zinc-200 dark:border-zinc-800 pt-3">
-						<p class="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase">
+					<div class="mt-3 border-t border-zinc-200 pt-3 dark:border-zinc-800">
+						<p class="text-xs font-medium text-zinc-500 uppercase dark:text-zinc-400">
 							{$_('savings.adjustments_title')}
 						</p>
 						<p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
