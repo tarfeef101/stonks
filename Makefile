@@ -7,7 +7,7 @@
 #
 # Toolchain images (pins mirrored in .tool-versions):
 #   golang:1.27.3          backend build/test/lint/fmt
-#   node:26.13.0           frontend build/lint/fmt (exact 26.x minor recorded in docs/TECH-DECISIONS.md)
+#   node:26.15.1           frontend build/lint/fmt (exact 26.x minor recorded in docs/TECH-DECISIONS.md)
 #   hashicorp/terraform:1.17.1   tf-validate (pinned at step 1.1, D-017)
 #   alpine:3.22            helm 4.3.1 (no official helm image; binary fetched
 #                          from get.helm.sh, sha256-verified on every run)
@@ -19,7 +19,7 @@ SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
 GO_IMG   ?= golang:1.27.3
-NODE_IMG ?= node:26.13.0
+NODE_IMG ?= node:26.15.1
 TF_IMG   ?= hashicorp/terraform:1.17.1 # pinned at step 1.1 (D-017; `latest` was v1.17.1 on 2026-11-03)
 COMPOSE  ?= docker compose
 # --- registry + image tooling (D-033) ---

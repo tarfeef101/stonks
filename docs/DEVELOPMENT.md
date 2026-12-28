@@ -38,12 +38,12 @@ The backend needs a real `KEK` (32 bytes, 64 hex chars) in the git-ignored
 
 | Service    | Image                    | Host port(s)      | Notes                                              |
 |------------|--------------------------|-------------------|----------------------------------------------------|
-| postgres   | `postgres:18` (18.6)     | 15432             | db/user/pass `finance`/`postgres`/`postgres`       |
+| postgres   | `postgres:18.7`          | 15432             | db/user/pass `finance`/`postgres`/`postgres`       |
 | backend    | built from `backend/`    | 18080             | Go chi; `GET /healthz`                              |
 | worker     | built from `backend/`    | —                 | step 5.4 categorisation worker (`entrypoint: ["worker"]`, same image); drains `categorise_jobs` (SKIP LOCKED); no HTTP port; image `/healthz` healthcheck disabled |
-| keycloak   | `quay.io/keycloak/keycloak:26.8.1` | 18081  | realm `finance`; admin console `http://localhost:18081/admin` |
+| keycloak   | `quay.io/keycloak/keycloak:26.8.4` | 18081  | realm `finance`; admin console `http://localhost:18081/admin` |
 | frontend   | built from `frontend/`   | 18082             | SvelteKit 3 **dev server** (HMR from source)        |
-| mailpit    | `axllent/mailpit:v1.31.6`| 1025 (SMTP), 18025 (UI) | local SMTP sink; no mail yet in 0.4      |
+| mailpit    | `axllent/mailpit:v1.35.1`| 1025 (SMTP), 18025 (UI) | local SMTP sink; no mail yet in 0.4      |
 | llama      | `ghcr.io/ggml-org/llama.cpp:server-b12124` | 18090 | opt-in: `make dev-llm` (llm profile); OpenAI-compatible `/v1`; see the LLM section |
 
 ## LLM (opt-in: `make dev-llm`)

@@ -56,7 +56,7 @@ spec:
           containers:
             - name: pg-dump
               # Keep in sync with `postgres.image.tag` in the helm values.
-              image: postgres:18.6
+              image: postgres:18.7
               imagePullPolicy: IfNotPresent
               # Runs as root on purpose: a custom command bypasses the
               # postgres image's entrypoint (which would drop privileges),

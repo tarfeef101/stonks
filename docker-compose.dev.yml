@@ -52,7 +52,7 @@ services:
   # /var/lib/postgresql (data lands in /var/lib/postgresql/18/main inside
   # the volume), which also keeps pg_upgrade --link possible later.
   postgres:
-    image: postgres:18
+    image: postgres:18.7
     environment:
       POSTGRES_DB: finance
       POSTGRES_USER: postgres
@@ -156,7 +156,7 @@ services:
   # GET /api/v1/public-config via vite's /api proxy, so the only env var
   # it needs is the proxy target (vite.config.ts). (Round 64.)
   frontend:
-    image: node:26.13.0
+    image: node:26.15.1
     working_dir: /app
     command: sh -c "npm ci --no-audit --no-fund && exec npm run dev -- --host 0.0.0.0"
     ports:
@@ -210,7 +210,7 @@ services:
   # k8s probes use the management interface instead).
   # The image ships no curl/wget — the healthcheck uses bash /dev/tcp.
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.1
+    image: quay.io/keycloak/keycloak:26.8.4
     entrypoint: ["bash", "/opt/keycloak/data/dev-init.sh"]
     command: ["start-dev"]
     environment:
@@ -257,13 +257,13 @@ services:
       start_period: 30s
 
   # Mailpit: local SMTP sink (iteration 1 — no external mail, ever).
-  # v1.31.6 ships a built-in HEALTHCHECK baked into the scratch-based image,
+  # v1.35.1 ships a built-in HEALTHCHECK baked into the scratch-based image,
   # so `docker compose ps` reports it (healthy) with no compose healthcheck
   # needed. Verify mail manually at http://localhost:18025 (API:
   # /api/v1/messages) — but until the mailer lands in a later step it stays
   # empty (0.4's "done when" explicitly requires Mailpit to receive nothing).
   mailpit:
-    image: axllent/mailpit:v1.31.6
+    image: axllent/mailpit:v1.35.1
     ports:
       - "1025:1025"
       - "18025:8025"
@@ -279,7 +279,7 @@ services:
   # categorisation test path is the mock provider. k8s Deployment of the
   # same spec is deferred to Phase 10 (10.2).
   llama-init:
-    image: curlimages/curl:8.23.0
+    image: curlimages/curl:8.24.0
     # The image defaults to the unprivileged `curl_user`, but a fresh named
     # volume is root-owned, so the downloader cannot write the model
     # (curl exit 23). A dev-only one-shot service, so run it as root.

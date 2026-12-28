@@ -89,11 +89,11 @@ Certificate / Issuer / ReferenceGrant (D-034).
 
 | Component | Verified value | When |
 |---|---|---|
-| Postgres minor (image `postgres:18` resolves to) | **18.6** | 2026-11-26 (`docker run --rm postgres:18 postgres --version`) |
+| Postgres minor (pinned in `postgres.image.tag`) | **18.7** | 2026-12-26 (`docker manifest inspect postgres:18.7`) |
 | Chart version | **0.1.2** (`oci://ghcr.io/tarfeef101/stonks-chart`, digest `sha256:ae6079cfea4e6786e0be0a2d0a8c977289d57f99a38cd7e72d08aefff72cdfb7`) | 2026-11-26 |
 
-Pin `postgres.image.tag: "18.6"` in the release values (re-verify and
-bump the pin at each deploy if `postgres:18` moved; keep the backup
+Pin `postgres.image.tag: "18.7"` in the release values (the chart's
+default — re-verify and bump the pin at each deploy; keep the backup
 CronJob's `image:` in sync — §4.1), and pin the chart `version` in the
 Terraform block below.
 
@@ -111,7 +111,7 @@ resource "helm_release" "stonks" {
   # built + pushed from (the chart's `latest` defaults never exist).
   set { name = "images.backend.tag"  value = "<git-short-sha>" }
   set { name = "images.frontend.tag" value = "<git-short-sha>" }
-  set { name = "postgres.image.tag"  value = "18.6" }
+  set { name = "postgres.image.tag"  value = "18.7" }
 }
 ```
 
@@ -223,7 +223,7 @@ namespace / Secret name differ from the defaults (`stonks` / `stonks` /
 
 Two properties to know:
 
-- The dump image (`postgres:18.6`) must be ≥ the server major — keep it
+- The dump image (`postgres:18.7`) must be ≥ the server major — keep it
   in sync with `postgres.image.tag` in your release values.
 - The PVC lives **on** the cluster (node-replicated Longhorn). It does
   not survive total cluster loss. If you want an off-cluster copy, add
@@ -255,7 +255,7 @@ kubectl -n stonks get jobs -o name | grep stonks-pg-backup- | tail -1 \
            {"name":"backups","persistentVolumeClaim":{"claimName":"stonks-backups"}}]}}'
    ```
 
-3. **Restore into a clean schema** — one `postgres:18.6` pod that
+3. **Restore into a clean schema** — one `postgres:18.7` pod that
    mounts the backup PVC and reads the DB creds from the same Secret
    the app uses (`envFrom` → `POSTGRES_USER/PASSWORD/DB`). Delete a
    stale `stonks-restore` pod from an earlier run first — the name is
@@ -274,7 +274,7 @@ kubectl -n stonks get jobs -o name | grep stonks-pg-backup- | tail -1 \
      restartPolicy: Never
      containers:
        - name: restore
-         image: postgres:18.6
+         image: postgres:18.7
          command: ["/bin/sh", "-c"]
          args:
            - |

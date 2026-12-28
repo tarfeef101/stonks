@@ -6,7 +6,7 @@
 # reading /migrations from the image — prod has no host mount). Multi-stage,
 # non-root runtime, container-level healthcheck.
 
-FROM golang:1.27.3 AS build
+FROM golang:1.27.5 AS build
 WORKDIR /src
 # Cache module downloads separately from the source copy.
 COPY go.mod go.sum ./
@@ -29,7 +29,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     CGO_ENABLED=0 GOOS=linux go install github.com/pressly/goose/v3/cmd/goose@v3.30.2 \
  && cp /go/bin/goose /out/goose
 
-FROM alpine:3.23
+FROM alpine:3.24.4
 LABEL org.opencontainers.image.source=https://github.com/tarfeef101/stonks
 RUN apk add --no-cache ca-certificates tzdata \
  && addgroup -g 10001 ftrk \
