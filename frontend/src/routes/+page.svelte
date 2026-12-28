@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { onMount } from 'svelte';
 	import { _ } from 'svelte-i18n';
 	import { login, user } from '#lib/auth/client';
 	import { ApiError } from '#lib/api/client';
@@ -103,17 +102,34 @@
 			});
 	});
 
-	// The account picker's data (loaded once in onMount, like the review
-	// page's pickers; a signed-out load simply 401s and the filter stays
-	// "All accounts").
-	onMount(() => {
+	// The account picker's data, keyed on the identity like the summary
+	// fetch. NOT onMount: initSession() (the root layout's onMount)
+	// restores the persisted user only AFTER the first render, so an
+	// onMount-time fetch would race it, go out unauthenticated, 401,
+	// and leave the filter stuck at "All accounts" on every cold load —
+	// the e2e dashboard spec caught exactly that. A signed-out load
+	// shows the single "All accounts" option without any request.
+	let accountsSub: string | null = null;
+	$effect(() => {
+		const sub = $user?.profile.sub ?? null;
+		if (sub === null) {
+			accounts = [];
+			accountsSub = null;
+			return;
+		}
+		if (sub === accountsSub) return; // silent renewal, same identity
+		accountsSub = sub;
+		let live = true;
 		listAccounts()
 			.then((a) => {
-				accounts = a;
+				if (live) accounts = a;
 			})
 			.catch(() => {
-				accounts = [];
+				if (live) accounts = [];
 			});
+		return () => {
+			live = false;
+		};
 	});
 
 	/** The backend answers 4xx with the 3.1 envelope {error: {code,
