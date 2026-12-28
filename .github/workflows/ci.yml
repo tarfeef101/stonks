@@ -1,33 +1,60 @@
-# CI — test + lint gates, all run in Docker (AGENTS.md hard rule: no host
-# toolchains; the runner provides only docker, compose, make, git, curl).
-# Docker daemon + compose are preinstalled and running on ubuntu-latest, so
-# the Makefile's docker-run targets work unmodified on hosted runners.
+# CI — path-filtered test + lint gates, all run in Docker (AGENTS.md hard
+# rule: no host toolchains; the runner provides only docker, compose, make,
+# git, curl). Docker daemon + compose are preinstalled and running on
+# ubuntu-latest, so the Makefile's docker-run targets work unmodified on
+# hosted runners.
 #
-# Job           ->  gate
-#   lint         ->  make lint                  (go vet + gofmt, svelte-check + eslint)
-#   backend-test ->  make backend-test          (go test; testcontainers use the host daemon)
-#   frontend-unit->  make frontend-test-unit    (vitest in node:26.15.1)
-#   frontend-build-> docker build -f frontend/Dockerfile (prod bundle; tests must not leak)
-#   e2e          ->  make frontend-test-e2e     (compose subset + Playwright container)
+# Event model (resolved in the `paths` job):
+#   pull_request (opened / synchronize / reopened)
+#     -> dorny/paths-filter@v4 computes go/web from the FULL PR file list
+#        (GitHub REST API — no deep checkout needed). The `closed` event is
+#        excluded, so a merged PR does not get a second run here.
+#   push (main)
+#     -> Commit introduced by a merged PR (GET commits/{sha}/pulls is
+#        non-empty — GitHub sets that only for the merge/squash/rebase
+#        commit it creates): the PR's run already tested exactly this
+#        content -> all jobs skip.
+#     -> Direct push to main (e.g. local `git merge`): no associated PR ->
+#        CI is the only safety net -> run everything.
+#   workflow_dispatch
+#     -> explicit manual run -> run everything.
 #
-# FTRK_TEST_USER_PASSWORD is OPTIONAL: compose, the Makefile readiness probes
-# and the e2e seed all fall back to test1234 (${VAR:-test1234}), so the
-# workflow runs green without the repo secret; set it to change the dev
+# Job             ->  gate                                   -> filter
+#   go-lint        ->  make backend-lint   (go vet + gofmt)          go
+#   backend-test   ->  make backend-test   (go test)                 go
+#   web-lint       ->  make frontend-lint  (svelte-check + eslint)   web
+#   frontend-unit  ->  make frontend-test-unit  (vitest)             web
+#   frontend-build ->  docker build -f frontend/Dockerfile           web
+#   e2e            ->  make frontend-test-e2e  (compose + Playwright) go || web
+#
+# Filter definitions (paths job):
+#   go:  backend/**, Makefile, .github/**,
+#        frontend/src/lib/settings.ts (the go drift test reads
+#        DEFAULT_CATEGORY_NAMES from that file)
+#   web: frontend/**, Makefile, docker-compose.dev.yml, .github/**
+# Docs-only PRs skip all jobs after the ~5s paths job.
+#
+# FTRK_TEST_USER_PASSWORD is OPTIONAL: compose, the Makefile readiness
+# probes and the e2e seed all fall back to test1234 (${VAR:-test1234}), so
+# the workflow runs green without the repo secret; set it to change the dev
 # test-user password consistently.
 
 name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened]
   push:
     branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
+  # dorny/paths-filter fetches the PR file list via the GitHub REST API
+  pull-requests: read
 
-# A new push to the same ref cancels the in-flight PR run; main runs are never
-# cancelled by a later push (each main commit must complete).
+# A new push to the same ref cancels the in-flight PR run; main runs are
+# never cancelled by a later push (each main commit must complete).
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -36,15 +63,78 @@ env:
   FTRK_TEST_USER_PASSWORD: ${{ secrets.FTRK_TEST_USER_PASSWORD }}
 
 jobs:
-  lint:
+  paths:
+    name: Path filter
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.resolve.outputs.go }}
+      web: ${{ steps.resolve.outputs.web }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Filter changed paths (pull_request only)
+        id: filter
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@v4
+        with:
+          filters: |
+            go:
+              - 'backend/**'
+              - 'frontend/src/lib/settings.ts'
+              - 'Makefile'
+              - '.github/**'
+            web:
+              - 'frontend/**'
+              - 'Makefile'
+              - 'docker-compose.dev.yml'
+              - '.github/**'
+      - name: Detect PR merge vs direct push (push only)
+        id: push-check
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Non-empty only for the commit GitHub itself created for a merged
+          # PR (merge / squash / rebase). A locally merged commit pushed
+          # straight to main has no associated PR. API failure fails open:
+          # treated as a direct push, i.e. everything runs.
+          resp="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" || echo '{}')"
+          n="$(jq -r 'if type == "array" then length else 0 end' <<<"$resp")"
+          if [ "$n" -gt 0 ]; then
+            echo "from-pr=1" >>"$GITHUB_OUTPUT"
+          else
+            echo "from-pr=0" >>"$GITHUB_OUTPUT"
+          fi
+      - name: Resolve go/web
+        id: resolve
+        run: |
+          event="${{ github.event_name }}"
+          if [ "$event" = "pull_request" ]; then
+            echo "go=${{ steps.filter.outputs.go }}" >>"$GITHUB_OUTPUT"
+            echo "web=${{ steps.filter.outputs.web }}" >>"$GITHUB_OUTPUT"
+          elif [ "${{ steps.push-check.outputs.from-pr }}" = "1" ]; then
+            # Merged-PR commit on main: already tested on the PR.
+            echo "go=false" >>"$GITHUB_OUTPUT"
+            echo "web=false" >>"$GITHUB_OUTPUT"
+          else
+            # Direct push to main, or workflow_dispatch: run everything.
+            echo "go=true" >>"$GITHUB_OUTPUT"
+            echo "web=true" >>"$GITHUB_OUTPUT"
+          fi
+
+  go-lint:
+    needs: [paths]
+    if: needs.paths.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
-      - name: make lint
-        run: make lint
+      - name: make backend-lint
+        run: make backend-lint
 
   backend-test:
+    needs: [paths]
+    if: needs.paths.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -52,7 +142,19 @@ jobs:
       - name: make backend-test
         run: make backend-test
 
+  web-lint:
+    needs: [paths]
+    if: needs.paths.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: make frontend-lint
+        run: make frontend-lint
+
   frontend-unit:
+    needs: [paths]
+    if: needs.paths.outputs.web == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -61,6 +163,8 @@ jobs:
         run: make frontend-test-unit
 
   frontend-build:
+    needs: [paths]
+    if: needs.paths.outputs.web == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -69,8 +173,11 @@ jobs:
         run: docker build -f frontend/Dockerfile frontend/
 
   e2e:
+    # frontend <-> backend integration gate: runs when either side changes.
     # compose subset boot (postgres, keycloak, migrate, backend, frontend) +
     # image pulls + vite dep-optimizer settle + Playwright run.
+    needs: [paths]
+    if: needs.paths.outputs.go == 'true' || needs.paths.outputs.web == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
