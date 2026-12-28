@@ -5,3 +5,9 @@ build
 .env
 .env.*
 !.env.example
+# Test artifacts (vitest + playwright) never belong in an image
+tests
+test-results
+playwright-report
+.auth
+coverage

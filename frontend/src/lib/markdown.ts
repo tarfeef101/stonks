@@ -36,7 +36,10 @@ const SANITIZE_CONFIG: Config = {
 		'td'
 	],
 	ALLOWED_ATTR: ['href'],
-	ALLOWED_URI_REGEXP: /^(?:https?:\/\/|\/|\.\/|\.\.\/|#)/i,
+	// `\/(?![/])` — a single leading slash NOT followed by another: it
+	// admits /absolute, ./rel and ../up but rejects protocol-relative
+	// //host URIs, which would otherwise open an arbitrary origin.
+	ALLOWED_URI_REGEXP: /^(?:https?:\/\/|\/(?![/])|\.\/|\.\.\/|#)/i,
 	ALLOW_DATA_ATTR: false
 };
 

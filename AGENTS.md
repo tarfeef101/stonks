@@ -6,7 +6,7 @@ Agent instructions for this repository.
 
 **Nothing may be run or installed on the host system.** No host-side `go`, `node`, `npm`, `go install`, `npm i -g`, or any other package/toolchain installation — ever. All builds, tests, and toolchain invocations run inside Docker containers (the Docker daemon is available).
 
-Pinned versions (do not deviate): Go `1.27.3` (see `backend/go.mod`, `backend/Dockerfile`), Node `26.13.0` (see `.tool-versions`, `frontend/Dockerfile`).
+Pinned versions (do not deviate): Go `1.27.3` (see `backend/go.mod`, `backend/Dockerfile`), Node `26.15.1` (see `.tool-versions`, `frontend/Dockerfile`).
 
 Standard container commands (run from the repo root):
 
@@ -23,7 +23,7 @@ docker build -f frontend/Dockerfile frontend/
 
 # Frontend: typecheck / scripts
 docker run --rm -v "$PWD/frontend:/app" -v npmcache:/root/.npm -w /app \
-  node:26.13.0 sh -c 'npm ci && npm run check'
+  node:26.15.1 sh -c 'npm ci && npm run check'
 ```
 
 Notes:
