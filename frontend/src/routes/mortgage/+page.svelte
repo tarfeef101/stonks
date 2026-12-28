@@ -1,9 +1,10 @@
 <script module lang="ts">
-	// Amount parsing + the money-formatter cache, at module scope: the
-	// cache is memoisation, not component state. money() is called from
-	// template expressions, so the cache must not be reactive state
-	// (mutating it during render is a state_unsafe_mutation); a plain
-	// module-level object is render-safe.
+	// Money-formatter cache, at module scope: the cache is memoisation,
+	// not component state. money() is called from template expressions,
+	// so the cache must not be reactive state (mutating it during render
+	// is a state_unsafe_mutation); a plain module-level object is
+	// render-safe. CENTS_RE/toCents live in #lib/mortgage (the pure
+	// mortgage math, unit-tested there).
 	//
 	// Amounts arrive as canonical 2-decimal strings in the account's
 	// currency (3-letter uppercase ISO-4217, backend-validated). The
@@ -12,18 +13,7 @@
 	// is never assumed; a missing/unknown currency renders a plain
 	// grouped number with two decimals and no symbol.
 
-	const CENTS_RE = /^(-?)(\d+)(?:\.(\d{1,2}))?$/;
-
-	/** A canonical 2-decimal amount string as integer cents. Used for
-	 * geometry (chart coordinates, year-row totals, slider seeds) and
-	 * as the exact parse behind money()'s display formatting. */
-	function toCents(s: string): number {
-		const m = CENTS_RE.exec(s);
-		if (!m) return 0;
-		const cents = (m[3] ?? '').padEnd(2, '0');
-		const v = parseInt(m[2], 10) * 100 + parseInt(cents, 10);
-		return m[1] === '-' ? -v : v;
-	}
+	import { CENTS_RE, toCents } from '#lib/mortgage';
 
 	const nfCache: Record<string, Intl.NumberFormat> = {};
 
@@ -104,10 +94,11 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
+	import { SvelteSet } from 'svelte/reactivity';
 	import { _ } from 'svelte-i18n';
 	import { login, user } from '#lib/auth/client';
 	import { ApiError } from '#lib/api/client';
+	import { buildWhatIfRequest, clampRate, groupYearRows, nextRenewalOf } from '#lib/mortgage';
 	import { listAccounts, type Account } from '#lib/api/accounts';
 	import {
 		listMortgages,
@@ -117,14 +108,12 @@
 		getMortgageAmortization,
 		whatIfMortgageAmortization,
 		getMortgageMatching,
-		type AmortizationPayment,
 		type AmortizationSchedule,
 		type MatchingReport,
 		type Mortgage,
 		type MortgageCreate,
 		type MortgageRateEvent,
 		type PaymentClassificationRequest,
-		type WhatIfRequest,
 		type WhatIfResult
 	} from '#lib/api/mortgages';
 
@@ -318,61 +307,35 @@
 		wiRenewType = m.rate_type === 'variable' ? 'variable' : 'fixed';
 	}
 
-	function clampRate(s: string): number {
-		const v = parseFloat(s);
-		if (!Number.isFinite(v)) return 0.5;
-		return Math.min(15, Math.max(0.5, v));
-	}
-
 	/** The rate-type label; a legacy empty value reads as fixed (the
 	 * backend never fabricates one). */
 	function rateTypeLabel(t: string): string {
 		return t === 'variable' ? $_('mortgage.rate_variable') : $_('mortgage.rate_fixed');
 	}
 
-	/** Client mirror of the backend NextRenewalDate: the last re_amortize
-	 * event date (else the start) plus the term; null when the mortgage
-	 * has no term. INPUT PREFILL ONLY — the schedule's next_renewal is
-	 * the source of truth on display. */
-	function nextRenewalOf(m: Mortgage): string | null {
-		if (m.term_years <= 0) return null;
-		let base = m.start_date;
-		for (const ev of m.rate_events) if (ev.action === 're_amortize') base = ev.effective_date;
-		const d = new Date(`${base}T00:00:00Z`);
-		if (Number.isNaN(d.getTime())) return null;
-		// Rebuild rather than mutate: the rule forbids setUTCFullYear()
-		// on a `new Date()`; Date.UTC() overflows an end-of-month day
-		// (e.g. Feb 29) the same way, so the result is identical.
-		const next = new Date(
-			Date.UTC(d.getUTCFullYear() + m.term_years, d.getUTCMonth(), d.getUTCDate())
-		);
-		return next.toISOString().slice(0, 10);
-	}
-
-	/** Compare the stored spec against the scenario, built by the pinned
-	 * rule: the rate always (the slider value, 2 decimals); the extra
-	 * pair only when extra > 0; the one-time prepayment only when the
-	 * amount > 0 AND the date is set. */
+	/** Compare the stored spec against the scenario (the request body is
+	 * built by #lib/mortgage's pinned rule — rate always; the extra pair
+	 * only when extra > 0; the one-time prepayment only when the amount
+	 * > 0 AND the date is set; the frequency only when it differs from
+	 * the stored one; the renewal only when a date is set). */
 	async function compare(): Promise<void> {
 		const m = selectedMortgage();
 		if (m === null || comparing) return;
 		const seq = ++compareSeq;
 		comparing = true;
 		compareError = null;
-		const body: WhatIfRequest = { annual_rate: wiRate.toFixed(2) };
-		if (wiExtra > 0) {
-			body.extra_payment_amount = wiExtra.toFixed(2);
-			body.extra_payment_frequency = wiFreq;
-		}
-		if (wiOneTime > 0 && wiDate !== '') {
-			body.one_time_prepayment = { amount: wiOneTime.toFixed(2), date: wiDate };
-		}
-		// Sent only when it differs from the stored frequency; the
-		// renewal only when a date is set (the rate type is explicit).
-		if (wiPayFreq !== m.payment_frequency) body.payment_frequency = wiPayFreq;
-		if (wiRenewDate !== '') {
-			body.renewal = { date: wiRenewDate, annual_rate: wiRenewRate, rate_type: wiRenewType };
-		}
+		const body = buildWhatIfRequest({
+			annual_rate: wiRate,
+			extra_payment_amount: wiExtra,
+			extra_payment_frequency: wiFreq,
+			one_time_prepayment_amount: wiOneTime,
+			one_time_prepayment_date: wiDate,
+			payment_frequency: wiPayFreq,
+			stored_payment_frequency: m.payment_frequency,
+			renewal_date: wiRenewDate,
+			renewal_annual_rate: wiRenewRate,
+			renewal_rate_type: wiRenewType
+		});
 		try {
 			const r = await whatIfMortgageAmortization(m.id, body);
 			if (seq !== compareSeq) return;
@@ -911,32 +874,12 @@
 
 	/** The payments grouped into year rows (calendar order); the yearly
 	 * interest/principal totals are summed in integer cents, the end
-	 * balance is the last payment's balance string of the year. */
+	 * balance is the last payment's balance string of the year. The
+	 * grouping itself is the pure groupYearRows() from #lib/mortgage. */
 	const yearRows = $derived.by(() => {
 		const s = amortization;
 		if (s === null) return [];
-		const rows: {
-			year: string;
-			interest: number;
-			principal: number;
-			endBalance: string;
-			months: AmortizationPayment[];
-		}[] = [];
-		const byYear = new SvelteMap<string, (typeof rows)[number]>();
-		for (const p of s.payments) {
-			const year = p.date.slice(0, 4);
-			let row = byYear.get(year);
-			if (row === undefined) {
-				row = { year, interest: 0, principal: 0, endBalance: '', months: [] };
-				byYear.set(year, row);
-				rows.push(row);
-			}
-			row.interest += toCents(p.interest);
-			row.principal += toCents(p.principal);
-			row.endBalance = p.balance;
-			row.months.push(p);
-		}
-		return rows;
+		return groupYearRows(s.payments);
 	});
 
 	/** The interest_saved line colour: green when the scenario saves

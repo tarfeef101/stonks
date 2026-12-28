@@ -20,6 +20,9 @@ SHELL := /bin/bash
 
 GO_IMG   ?= golang:1.27.3
 NODE_IMG ?= node:26.15.1
+# Playwright image tag MUST match @playwright/test in frontend/package.json
+# (the bundled browsers are version-locked to the runner).
+E2E_IMG  ?= mcr.microsoft.com/playwright:v1.66.1-noble
 TF_IMG   ?= hashicorp/terraform:1.17.1 # pinned at step 1.1 (D-017; `latest` was v1.17.1 on 2026-11-03)
 COMPOSE  ?= docker compose
 # --- registry + image tooling (D-033) ---
@@ -75,6 +78,123 @@ test: backend-test ## Run all tests
 .PHONY: backend-test
 backend-test: ## Backend unit + testcontainers integration tests (golang:1.27.3)
 	$(DOCKER_GO_TC) sh -c 'go test ./...'
+
+.PHONY: frontend-test-unit
+frontend-test-unit: ## Run frontend vitest unit tests (node:26.15.1 container)
+	$(DOCKER_NODE) sh -c 'npm ci && npx vitest run'
+
+# Frontend e2e (Playwright, tests/e2e/): boots the compose SUBSET
+# (postgres, migrate, backend, keycloak, frontend — no worker/mailpit/llm),
+# applies migrations as a blocking `run` so the backend never races goose,
+# and waits for readiness: vite dev server on :18082, the Keycloak realm's
+# discovery endpoint, AND a successful test-user password grant (dev-init.sh
+# re-syncs that password slightly after Keycloak reports ready, so probing
+# the grant itself covers the race). The Playwright container runs with
+# --network host, so the dev ports are reachable on localhost and the
+# image's preinstalled browsers need no download. The subset is torn down
+# in the same target; the named volumes (pg data, KC data) are KEPT so the
+# idempotent seed makes re-runs fast. `down` is scoped to the five services
+# so a concurrently running dev stack (worker, mailpit, …) is left alone.
+# Host curl is used for the readiness probes only (no toolchain on host).
+#
+# The backend REQUIRES a real KEK (64 hex chars; the all-zeros placeholder
+# from .env.example is rejected by config validation), so a worktree/CI
+# checkout with no .env cannot boot the stack. The target therefore keeps
+# its OWN random KEK in ./.env.e2e (gitignored): generated once with
+# /dev/urandom, then reused on every run. Stability is REQUIRED, not just
+# convenient — the kept pg volume holds per-user DEKs wrapped under that
+# KEK, so rotating it mid-volume makes the backend 500 on every
+# authenticated call (recovery: delete .env.e2e AND the ftrk-pg-data
+# volume). Precedence: .env.e2e > the user's .env (honoured in checkouts
+# whose dev volume already carries data under that KEK) > fresh random.
+#
+# The curl probes prove the servers are UP, not that the vite dev server's
+# dep optimizer has finished: the frontend container runs `npm ci` on every
+# boot (wiping the node_modules/.vite cache), and until the optimizer's scan
+# completes the browser's VERSIONED module requests (/node_modules/.vite/
+# deps/*.js?v=…) 504 — the bare file path 200s long before that, so no curl
+# probe can see it. Playwright's global setup therefore loads the page in a
+# real browser and waits for the signed-out prompt to render before the
+# specs start (see tests/e2e/global-setup.ts).
+#
+# Two more cold-start traps, both found empirically:
+# (1) the Playwright container must NOT run its own `npm ci`: /app is the
+#     same host-mounted tree the dev server is optimizing, and a second
+#     `npm ci` wipes node_modules out from under the running optimizer (and
+#     fights it for the shared npm cache volume) — observed stalling the
+#     cold scan past 160s so that no browser reload during the run ever
+#     converged. The frontend container's boot `npm ci` already installed
+#     every dep (incl. @playwright/test), so the image's node runs the
+#     project's playwright straight from the shared node_modules. With the
+#     race removed, the cold optimizer settles in ~9s — well before the
+#     probes pass and the first spec runs.
+# (2) a page whose first module load 504s has no vite WS client connected
+#     yet, so the dev server's "optimized dependencies changed" full-reload
+#     never reaches it — recovery requires an actual reload landing AFTER
+#     the scan completes (the global setup's forced reloads cover that).
+# The Makefile also gates on the optimizer's own artifact before launching
+# the runner: node_modules/.vite/deps/_metadata.json (host-visible via the
+# frontend mount) must exist with an mtime stable across two reads 10s
+# apart — a mid-scan rewrite bumps it. Measured cold settle is ~10s, so
+# this costs one extra 10s poll in the common case and turns the
+# browser-side 120s wait from the primary gate into a second line of
+# defense.
+.PHONY: frontend-test-e2e
+frontend-test-e2e: ## Run frontend Playwright e2e tests (compose subset + playwright container)
+	if [ -f .env.e2e ]; then \
+	  KEK=$$(sed -n 's/^KEK=//p' .env.e2e | head -n1); \
+	elif [ -f .env ] && grep -q '^KEK=' .env; then \
+	  KEK=$$(sed -n 's/^KEK=//p' .env | head -n1); \
+	  echo "KEK=$$KEK" > .env.e2e; \
+	else \
+	  KEK=$$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n'); \
+	  echo "KEK=$$KEK" > .env.e2e; \
+	fi; \
+	export KEK; \
+	$(COMPOSE) -f docker-compose.dev.yml up -d postgres keycloak; \
+	$(COMPOSE) -f docker-compose.dev.yml run --rm migrate up; \
+	$(COMPOSE) -f docker-compose.dev.yml up -d backend frontend; \
+	ok=0; \
+	for i in $$(seq 1 120); do \
+	  if curl -sf http://localhost:18082/ >/dev/null \
+	     && curl -sf http://localhost:18081/realms/finance/.well-known/openid-configuration >/dev/null \
+	     && curl -sf -o /dev/null -X POST http://localhost:18081/realms/finance/protocol/openid-connect/token \
+	          -d "grant_type=password&client_id=finance-spa&username=test&password=$${FTRK_TEST_USER_PASSWORD:-test1234}"; then \
+	    ok=1; break; \
+	  fi; \
+	  sleep 3; \
+	done; \
+	if [ "$$ok" != "1" ]; then \
+	  echo "e2e stack did not become ready (frontend :18082, Keycloak realm discovery + test-user password grant :18081)" >&2; \
+	  $(COMPOSE) -f docker-compose.dev.yml logs --tail=50 postgres migrate backend keycloak frontend >&2; \
+	  $(COMPOSE) -f docker-compose.dev.yml down postgres migrate backend keycloak frontend; \
+	  exit 1; \
+	fi; \
+	_meta="$(ROOT)/frontend/node_modules/.vite/deps/_metadata.json"; \
+	_settled=0; _last=""; \
+	for _i in $$(seq 1 24); do \
+	  if [ -f "$$_meta" ]; then \
+	    _cur=$$(stat -c %Y "$$_meta"); \
+	    if [ -n "$$_last" ] && [ "$$_cur" = "$$_last" ]; then _settled=1; break; fi; \
+	    _last="$$_cur"; \
+	  else \
+	    _last=""; \
+	  fi; \
+	  sleep 10; \
+	done; \
+	if [ "$$_settled" != "1" ]; then \
+	  echo "vite dep optimizer did not settle (frontend/node_modules/.vite/deps/_metadata.json mtime unstable for 240s)" >&2; \
+	  $(COMPOSE) -f docker-compose.dev.yml logs --tail=50 frontend >&2; \
+	  $(COMPOSE) -f docker-compose.dev.yml down postgres migrate backend keycloak frontend; \
+	  exit 1; \
+	fi; \
+	docker run --rm --network host \
+	  -v $(ROOT)/frontend:/app -w /app \
+	  -e FTRK_TEST_USER_PASSWORD=$${FTRK_TEST_USER_PASSWORD:-test1234} \
+	  $(E2E_IMG) npx playwright test; \
+	rc=$$?; \
+	$(COMPOSE) -f docker-compose.dev.yml down postgres migrate backend keycloak frontend; \
+	exit $$rc
 
 # ---------- lint / fmt ----------
 
