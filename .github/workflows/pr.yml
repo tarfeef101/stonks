@@ -1,0 +1,66 @@
+# CI (PR) — entry point for pull requests.
+#
+# The paths job decides which side of the codebase changed, via
+# dorny/paths-filter@v4. For pull_request events the action reads the FULL
+# PR file list from the GitHub REST API (verified against its v4.0.3
+# source), so no deep checkout is needed.
+#
+# Filters:
+#   go:  backend/**, Makefile, .github/**,
+#        frontend/src/lib/settings.ts (the go drift test reads
+#        DEFAULT_CATEGORY_NAMES from that file)
+#   web: frontend/**, Makefile, docker-compose.dev.yml, .github/**
+# Docs-only PRs skip all jobs after the ~5s paths job. The `closed` event
+# is excluded so a merged PR does not re-run the suite here — the merge
+# commit is handled by main.yml, which skips it (already tested on the PR).
+
+name: CI (PR)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  # dorny/paths-filter fetches the PR file list via the GitHub REST API
+  pull-requests: read
+
+# A new push to the same PR cancels the in-flight run.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  paths:
+    name: Path filter
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.filter.outputs.go }}
+      web: ${{ steps.filter.outputs.web }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Filter changed paths
+        id: filter
+        uses: dorny/paths-filter@v4
+        with:
+          filters: |
+            go:
+              - 'backend/**'
+              - 'frontend/src/lib/settings.ts'
+              - 'Makefile'
+              - '.github/**'
+            web:
+              - 'frontend/**'
+              - 'Makefile'
+              - 'docker-compose.dev.yml'
+              - '.github/**'
+
+  ci:
+    name: Run CI jobs
+    needs: [paths]
+    uses: ./.github/workflows/ci.yml
+    with:
+      go: ${{ needs.paths.outputs.go == 'true' }}
+      web: ${{ needs.paths.outputs.web == 'true' }}
+    secrets: inherit
