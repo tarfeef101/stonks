@@ -27,7 +27,9 @@ export function getPublicConfig(): Promise<PublicConfig> {
 	if (!cached) {
 		cached = (async () => {
 			try {
-				const res = await fetch('/api/v1/public-config', { headers: { Accept: 'application/json' } });
+				const res = await fetch('/api/v1/public-config', {
+					headers: { Accept: 'application/json' }
+				});
 				if (!res.ok) throw new Error(`app configuration unavailable (HTTP ${res.status})`);
 				const cfg = (await res.json()) as PublicConfig;
 				if (!cfg?.oidc?.issuer || !cfg?.oidc?.client_id) {

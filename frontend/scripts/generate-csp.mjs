@@ -96,4 +96,6 @@ const lines = [
 	''
 ];
 writeFileSync(out, lines.join('\n'));
-console.log(`generate-csp: ${hashes.length} inline script hash(es) → ${out} (markers left for render time)`);
+console.log(
+	`generate-csp: ${hashes.length} inline script hash(es) → ${out} (markers left for render time)`
+);

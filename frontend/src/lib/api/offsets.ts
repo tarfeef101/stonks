@@ -34,7 +34,11 @@ export interface OffsetGroup {
  * backend default is 7). The scan is idempotent — pairs that already
  * have a suggestion in any status are skipped — so the response is
  * how many NEW pairs were proposed. */
-export function scanOffsets(from?: string, to?: string, windowDays?: number): Promise<{ suggested: number }> {
+export function scanOffsets(
+	from?: string,
+	to?: string,
+	windowDays?: number
+): Promise<{ suggested: number }> {
 	const q = new URLSearchParams();
 	if (from) q.set('from', from);
 	if (to) q.set('to', to);
@@ -46,7 +50,10 @@ export function scanOffsets(from?: string, to?: string, windowDays?: number): Pr
 /** The pending suggestions (GET /v1/offsets/suggestions), oldest
  * first, both legs opened. Optional limit/offset (backend defaults
  * 100/0). */
-export function listOffsetSuggestions(limit?: number, offset?: number): Promise<OffsetSuggestion[]> {
+export function listOffsetSuggestions(
+	limit?: number,
+	offset?: number
+): Promise<OffsetSuggestion[]> {
 	return api<OffsetSuggestion[]>(`/v1/offsets/suggestions${pagingQuery(limit, offset)}`);
 }
 

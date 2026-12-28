@@ -300,7 +300,7 @@
 				<table class="w-full text-sm">
 					<thead>
 						<tr
-							class="border-b border-zinc-200 dark:border-zinc-800 text-left text-xs text-zinc-500 dark:text-zinc-400 uppercase"
+							class="border-b border-zinc-200 text-left text-xs text-zinc-500 uppercase dark:border-zinc-800 dark:text-zinc-400"
 						>
 							<th class="px-4 py-2">{$_('savings.snapshot_date_label')}</th>
 							<th class="px-4 py-2 text-right">
@@ -313,7 +313,7 @@
 					<tbody>
 						{#each snapshots as snap (snap.id)}
 							{@const editing = editId === snap.id}
-							<tr class="border-b border-zinc-100 dark:border-zinc-800 last:border-0">
+							<tr class="border-b border-zinc-100 last:border-0 dark:border-zinc-800">
 								<td class="px-4 py-1.5 tabular-nums">{snap.as_of}</td>
 								<td class="px-4 py-1.5 text-right">
 									{#if editing}
@@ -393,7 +393,7 @@
 					<table class="w-full text-sm">
 						<thead>
 							<tr
-								class="border-b border-zinc-200 dark:border-zinc-800 text-left text-xs text-zinc-500 dark:text-zinc-400 uppercase"
+								class="border-b border-zinc-200 text-left text-xs text-zinc-500 uppercase dark:border-zinc-800 dark:text-zinc-400"
 							>
 								<th class="px-4 py-2">{$_('savings.tx_date_label')}</th>
 								<th class="px-4 py-2">{$_('savings.tx_description_label')}</th>
@@ -402,7 +402,7 @@
 						</thead>
 						<tbody>
 							{#each recentTx as tx (tx.id)}
-								<tr class="border-b border-zinc-100 dark:border-zinc-800 last:border-0">
+								<tr class="border-b border-zinc-100 last:border-0 dark:border-zinc-800">
 									<td class="px-4 py-1.5 tabular-nums">{tx.date_posted}</td>
 									<td class="px-4 py-1.5">{tx.description}</td>
 									<td class="px-4 py-1.5 text-right tabular-nums">

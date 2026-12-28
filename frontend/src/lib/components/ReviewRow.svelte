@@ -98,14 +98,14 @@
 	}
 </script>
 
-<tr class="border-b border-zinc-100 dark:border-zinc-800 align-top">
+<tr class="border-b border-zinc-100 align-top dark:border-zinc-800">
 	<td class="py-2 pr-4 whitespace-nowrap">{row.date_posted}</td>
 	<td class="py-2 pr-4">{row.description}</td>
 	<td class="py-2 pr-4 text-right whitespace-nowrap">{row.amount}</td>
 	<td class="py-2 pr-4 whitespace-nowrap">{accountName(row.account_id)}</td>
 	<td class="py-2 pr-4">
 		<select
-			class="w-44 rounded-md border border-zinc-300 dark:border-zinc-700 px-2 py-1"
+			class="w-44 rounded-md border border-zinc-300 px-2 py-1 dark:border-zinc-700"
 			value={categoryId}
 			onchange={(e) => {
 				categoryId = e.currentTarget.value;
@@ -129,7 +129,7 @@
 				{accepting ? $_('review.applying') : $_('review.apply')}
 			</button>
 			<button
-				class="rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1 text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-50"
+				class="rounded-md border border-zinc-300 px-3 py-1 text-sm text-zinc-700 hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
 				disabled={accepting || reprompting}
 				type="button"
 				onclick={() => void repromptAgain()}
@@ -149,7 +149,11 @@
 			{#if reprompt.rationale !== ''}
 				<p class="text-xs text-zinc-500 dark:text-zinc-400">{reprompt.rationale}</p>
 			{/if}
-			<p class="text-xs {reprompt.applied ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}">
+			<p
+				class="text-xs {reprompt.applied
+					? 'text-green-600 dark:text-green-400'
+					: 'text-amber-600 dark:text-amber-400'}"
+			>
 				{reprompt.applied ? $_('review.applied') : $_('review.not_applied')}
 			</p>
 		{/if}

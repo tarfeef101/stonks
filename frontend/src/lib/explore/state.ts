@@ -160,17 +160,15 @@ export function parseState(qs: string): ExploreState {
 	state.from = firstValid('from', isValidDate);
 	state.to = firstValid('to', isValidDate);
 	for (const v of params.getAll('account')) if (UUID_RE.test(v)) state.account.push(v);
-	for (const v of params.getAll('category')) if (v === 'none' || UUID_RE.test(v)) state.category.push(v);
+	for (const v of params.getAll('category'))
+		if (v === 'none' || UUID_RE.test(v)) state.category.push(v);
 	state.min = firstValid('min', (v) => AMOUNT_RE.test(v));
 	state.max = firstValid('max', (v) => AMOUNT_RE.test(v));
 	state.q = params.getAll('q').find((v) => v !== '') ?? '';
 	// The sign: 'spending' (the default view) | 'income' | 'all' (any
 	// amounts). An absent or invalid param falls through to the legacy
 	// `metric` mapping below, then to the default.
-	const signParam = firstValid(
-		'sign',
-		(v) => v === 'spending' || v === 'income' || v === 'all'
-	);
+	const signParam = firstValid('sign', (v) => v === 'spending' || v === 'income' || v === 'all');
 	if (signParam !== '') {
 		state.sign = signParam === 'all' ? '' : signParam;
 	} else {

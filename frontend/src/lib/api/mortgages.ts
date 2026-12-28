@@ -240,9 +240,6 @@ export interface PaymentClassificationRequest {
 /** Manually classify one aberrant payment the matching report flags
  * (round 32 endpoint). Returns the updated mortgage (200, the PATCH
  * convention) so the new rate events are picked up in place. */
-export function classifyPayment(
-	id: string,
-	body: PaymentClassificationRequest,
-): Promise<Mortgage> {
+export function classifyPayment(id: string, body: PaymentClassificationRequest): Promise<Mortgage> {
 	return api<Mortgage>(`/v1/mortgages/${id}/classifications`, { method: 'POST', body });
 }

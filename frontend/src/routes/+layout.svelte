@@ -109,14 +109,16 @@
 	<div class="flex min-h-screen items-center justify-center p-4">
 		<div
 			role="alert"
-			class="w-full max-w-sm rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 shadow-lg"
+			class="w-full max-w-sm rounded-lg border border-zinc-200 bg-white p-5 shadow-lg dark:border-zinc-800 dark:bg-zinc-900"
 		>
 			<h2 class="text-base font-semibold">{$_('auth.config_load_failed_title')}</h2>
-			<p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{$_('auth.config_load_failed_body')}</p>
-			<p class="mt-2 break-words text-xs text-zinc-500 dark:text-zinc-500">{configError}</p>
+			<p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+				{$_('auth.config_load_failed_body')}
+			</p>
+			<p class="mt-2 text-xs break-words text-zinc-500 dark:text-zinc-500">{configError}</p>
 			<div class="mt-4 flex justify-end">
 				<button
-					class="rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-sm font-medium hover:bg-zinc-50 dark:hover:bg-zinc-800"
+					class="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800"
 					onclick={() => window.location.reload()}
 				>
 					{$_('auth.retry')}
@@ -142,7 +144,7 @@
 				role="alertdialog"
 				aria-modal="true"
 				aria-labelledby="session-expired-title"
-				class="w-full max-w-sm rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 shadow-lg"
+				class="w-full max-w-sm rounded-lg border border-zinc-200 bg-white p-5 shadow-lg dark:border-zinc-800 dark:bg-zinc-900"
 			>
 				<h2 id="session-expired-title" class="text-base font-semibold">
 					{$_('auth.session_expired_title')}
@@ -152,13 +154,13 @@
 				</p>
 				<div class="mt-4 flex justify-end gap-2">
 					<button
-						class="rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-sm font-medium hover:bg-zinc-50 dark:hover:bg-zinc-800"
+						class="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800"
 						onclick={() => sessionExpired.set(false)}
 					>
 						{$_('auth.session_expired_dismiss')}
 					</button>
 					<button
-						class="rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-sm font-medium hover:bg-zinc-50 dark:hover:bg-zinc-800"
+						class="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800"
 						onclick={() => {
 							sessionExpired.set(false);
 							login(page.url.pathname + page.url.search);

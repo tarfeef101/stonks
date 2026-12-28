@@ -484,7 +484,7 @@
 						{/if}
 					</div>
 					{#if card.warnings.length > 0}
-						<div class="mt-3 border-t border-zinc-200 dark:border-zinc-800 pt-3">
+						<div class="mt-3 border-t border-zinc-200 pt-3 dark:border-zinc-800">
 							<p class="text-sm font-medium text-amber-600 dark:text-amber-400">
 								{$_('savings.warnings_title')}
 							</p>
@@ -498,7 +498,7 @@
 						</div>
 					{/if}
 					{#if card.notes.length > 0}
-						<div class="mt-3 border-t border-zinc-200 dark:border-zinc-800 pt-3">
+						<div class="mt-3 border-t border-zinc-200 pt-3 dark:border-zinc-800">
 							<p class="text-sm font-medium text-zinc-600 dark:text-zinc-400">
 								{$_('savings.notes_title')}
 							</p>
@@ -512,8 +512,8 @@
 						</div>
 					{/if}
 					{#if card.plan_type === 'rrsp' || card.plan_type === 'tfsa' || card.plan_type === 'fhsa'}
-						<div class="mt-3 border-t border-zinc-200 dark:border-zinc-800 pt-3">
-							<p class="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase">
+						<div class="mt-3 border-t border-zinc-200 pt-3 dark:border-zinc-800">
+							<p class="text-xs font-medium text-zinc-500 uppercase dark:text-zinc-400">
 								{$_('savings.override_title')}
 							</p>
 							<p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
@@ -553,8 +553,8 @@
 							{/if}
 						</div>
 					{/if}
-					<div class="mt-3 border-t border-zinc-200 dark:border-zinc-800 pt-3">
-						<p class="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase">
+					<div class="mt-3 border-t border-zinc-200 pt-3 dark:border-zinc-800">
+						<p class="text-xs font-medium text-zinc-500 uppercase dark:text-zinc-400">
 							{$_('savings.adjustments_title')}
 						</p>
 						<p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">

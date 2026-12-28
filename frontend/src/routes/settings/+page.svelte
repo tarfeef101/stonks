@@ -577,13 +577,15 @@
 		</p>
 	{:else}
 		{#if $settings}
-			<div class="space-y-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
+			<div
+				class="space-y-4 rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+			>
 				<h2 class="text-lg font-medium">{$_('settings.prefs_title')}</h2>
 
 				<label class="block text-sm">
 					<span class="mb-1 block font-medium">{$_('settings.theme_label')}</span>
 					<select
-						class="w-64 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5"
+						class="w-64 rounded-md border border-zinc-300 bg-white px-3 py-1.5 dark:border-zinc-700 dark:bg-zinc-900"
 						value={$settings.theme}
 						disabled={prefSaving}
 						onchange={(e) => void changeTheme(e.currentTarget.value)}
@@ -597,7 +599,7 @@
 				<label class="block text-sm">
 					<span class="mb-1 block font-medium">{$_('settings.currency_label')}</span>
 					<select
-						class="w-64 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5"
+						class="w-64 rounded-md border border-zinc-300 bg-white px-3 py-1.5 dark:border-zinc-700 dark:bg-zinc-900"
 						value={$settings.default_currency}
 						disabled={prefSaving}
 						onchange={(e) => void changeCurrency(e.currentTarget.value)}
@@ -621,13 +623,15 @@
 				<p class="text-sm text-red-600 dark:text-red-400">{loadError}</p>
 			{/if}
 
-			<div class="space-y-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
+			<div
+				class="space-y-4 rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+			>
 				<h2 class="text-lg font-medium">{$_('settings.llm_title')}</h2>
 
 				<label class="block text-sm">
 					<span class="mb-1 block font-medium">{$_('settings.provider_label')}</span>
 					<select
-						class="w-64 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5"
+						class="w-64 rounded-md border border-zinc-300 bg-white px-3 py-1.5 dark:border-zinc-700 dark:bg-zinc-900"
 						value={provider}
 						onchange={(e) => selectProvider(e.currentTarget.value as LLMProvider)}
 					>
@@ -640,7 +644,7 @@
 				<label class="block text-sm">
 					<span class="mb-1 block font-medium">{$_('settings.endpoint_label')}</span>
 					<input
-						class="w-full max-w-md rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+						class="w-full max-w-md rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 						value={endpoint}
 						oninput={(e) => {
 							endpoint = e.currentTarget.value;
@@ -655,7 +659,7 @@
 					<input
 						type="password"
 						autocomplete="new-password"
-						class="w-full max-w-md rounded-md border border-zinc-300 dark:border-zinc-700 px-3 py-1.5"
+						class="w-full max-w-md rounded-md border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
 						value={apiKey}
 						oninput={(e) => {
 							apiKey = e.currentTarget.value;
@@ -687,7 +691,7 @@
 						{saving ? $_('settings.saving') : $_('settings.save')}
 					</button>
 					<button
-						class="rounded-md border border-zinc-300 dark:border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-50"
+						class="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
 						disabled={testing || endpoint.trim() === ''}
 						type="button"
 						onclick={() => void testConnection()}
@@ -696,7 +700,7 @@
 					</button>
 					{#if stored}
 						<button
-							class="rounded-md border border-red-300 dark:border-red-900 px-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950 disabled:opacity-50"
+							class="rounded-md border border-red-300 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950"
 							disabled={deleting}
 							type="button"
 							onclick={() => void remove()}
@@ -735,9 +739,13 @@
 			</div>
 		{/if}
 
-		<div class="space-y-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
+		<div
+			class="space-y-4 rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+		>
 			<h2 class="text-lg font-medium">{$_('settings.categories_title')}</h2>
-			<p class="max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">{$_('settings.categories_note')}</p>
+			<p class="max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">
+				{$_('settings.categories_note')}
+			</p>
 
 			{#if categoriesLoading}
 				<p class="text-sm text-zinc-600 dark:text-zinc-400">{$_('settings.cat_loading')}</p>
@@ -748,7 +756,7 @@
 					<ul class="overflow-hidden rounded-md border border-zinc-100 dark:border-zinc-800">
 						{#each categories as cat (cat.id)}
 							<li
-								class="flex items-center gap-3 border-b border-zinc-100 dark:border-zinc-800 px-3 py-2 last:border-b-0"
+								class="flex items-center gap-3 border-b border-zinc-100 px-3 py-2 last:border-b-0 dark:border-zinc-800"
 							>
 								<input
 									type="checkbox"
@@ -759,7 +767,7 @@
 								/>
 								{#if editingId === cat.id}
 									<input
-										class="flex-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1 text-sm"
+										class="flex-1 rounded-md border border-zinc-300 bg-white px-2 py-1 text-sm dark:border-zinc-700 dark:bg-zinc-900"
 										value={editName}
 										oninput={(e) => {
 											editName = e.currentTarget.value;
@@ -780,7 +788,7 @@
 											{$_('settings.save')}
 										</button>
 										<button
-											class="rounded-md border border-zinc-300 dark:border-zinc-700 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+											class="rounded-md border border-zinc-300 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
 											type="button"
 											onclick={() => cancelRename()}
 										>
@@ -792,30 +800,30 @@
 									{/if}
 								{:else}
 									<span
-										class={
-											'flex-1 text-sm ' +
+										class={'flex-1 text-sm ' +
 											(cat.active
 												? 'text-zinc-900 dark:text-zinc-100'
-												: 'text-zinc-500 dark:text-zinc-400')
-										}
+												: 'text-zinc-500 dark:text-zinc-400')}
 									>
 										{cat.name}
 									</span>
 									<div class="flex gap-2">
 										<button
-											class="rounded-md border border-zinc-300 dark:border-zinc-700 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+											class="rounded-md border border-zinc-300 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
 											type="button"
 											onclick={() => startRename(cat)}
 										>
 											{$_('settings.cat_rename')}
 										</button>
 										<button
-											class="rounded-md border border-red-300 dark:border-red-900 px-2.5 py-1 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950 disabled:opacity-50"
+											class="rounded-md border border-red-300 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950"
 											disabled={removingId !== null}
 											type="button"
 											onclick={() => void removeCategory(cat)}
 										>
-											{removingId === cat.id ? $_('settings.cat_deleting') : $_('settings.cat_delete')}
+											{removingId === cat.id
+												? $_('settings.cat_deleting')
+												: $_('settings.cat_delete')}
 										</button>
 									</div>
 								{/if}
@@ -831,7 +839,7 @@
 					<label class="block text-sm">
 						<span class="mb-1 block font-medium">{$_('settings.cat_add_label')}</span>
 						<input
-							class="w-56 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5"
+							class="w-56 rounded-md border border-zinc-300 bg-white px-3 py-1.5 dark:border-zinc-700 dark:bg-zinc-900"
 							placeholder={$_('settings.cat_add_placeholder')}
 							value={newCategoryName}
 							oninput={(e) => {
@@ -860,10 +868,12 @@
 
 		<div
 			id="accounts"
-			class="space-y-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5"
+			class="space-y-4 rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
 		>
 			<h2 class="text-lg font-medium">{$_('settings.accounts_title')}</h2>
-			<p class="max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">{$_('settings.accounts_note')}</p>
+			<p class="max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">
+				{$_('settings.accounts_note')}
+			</p>
 
 			{#if accountsLoading}
 				<p class="text-sm text-zinc-600 dark:text-zinc-400">{$_('settings.acct_loading')}</p>
@@ -874,11 +884,11 @@
 					<ul class="overflow-hidden rounded-md border border-zinc-100 dark:border-zinc-800">
 						{#each accounts as acct (acct.id)}
 							<li
-								class="flex flex-wrap items-center gap-3 border-b border-zinc-100 dark:border-zinc-800 px-3 py-2 last:border-b-0"
+								class="flex flex-wrap items-center gap-3 border-b border-zinc-100 px-3 py-2 last:border-b-0 dark:border-zinc-800"
 							>
 								{#if accountEditingId === acct.id}
 									<input
-										class="w-44 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1 text-sm"
+										class="w-44 rounded-md border border-zinc-300 bg-white px-2 py-1 text-sm dark:border-zinc-700 dark:bg-zinc-900"
 										maxlength="255"
 										value={accountEditName}
 										oninput={(e) => {
@@ -891,7 +901,7 @@
 										}}
 									/>
 									<select
-										class="rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1 text-sm"
+										class="rounded-md border border-zinc-300 bg-white px-2 py-1 text-sm dark:border-zinc-700 dark:bg-zinc-900"
 										value={accountEditType}
 										onchange={(e) => (accountEditType = e.currentTarget.value as AccountType)}
 									>
@@ -900,7 +910,7 @@
 										{/each}
 									</select>
 									<select
-										class="rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1 text-sm"
+										class="rounded-md border border-zinc-300 bg-white px-2 py-1 text-sm dark:border-zinc-700 dark:bg-zinc-900"
 										value={accountEditCurrency}
 										onchange={(e) => (accountEditCurrency = e.currentTarget.value)}
 									>
@@ -909,7 +919,7 @@
 										{/each}
 									</select>
 									<input
-										class="w-32 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1 text-sm"
+										class="w-32 rounded-md border border-zinc-300 bg-white px-2 py-1 text-sm dark:border-zinc-700 dark:bg-zinc-900"
 										maxlength="64"
 										placeholder={$_('settings.acct_subtype_placeholder')}
 										value={accountEditSubtype}
@@ -924,7 +934,7 @@
 									/>
 									{#if accountEditType === 'resp' || accountEditType === 'rdsp'}
 										<input
-											class="w-32 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1 text-sm"
+											class="w-32 rounded-md border border-zinc-300 bg-white px-2 py-1 text-sm dark:border-zinc-700 dark:bg-zinc-900"
 											maxlength="255"
 											value={accountEditBeneficiary}
 											oninput={(e) => {
@@ -937,7 +947,7 @@
 											}}
 										/>
 										<input
-											class="w-20 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1 text-sm"
+											class="w-20 rounded-md border border-zinc-300 bg-white px-2 py-1 text-sm dark:border-zinc-700 dark:bg-zinc-900"
 											inputmode="numeric"
 											maxlength="4"
 											value={accountEditBirthYear}
@@ -953,7 +963,7 @@
 									{/if}
 									{#if isPlanType(accountEditType)}
 										<input
-											class="w-24 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1 text-sm"
+											class="w-24 rounded-md border border-zinc-300 bg-white px-2 py-1 text-sm dark:border-zinc-700 dark:bg-zinc-900"
 											inputmode="decimal"
 											value={accountEditBalance}
 											oninput={(e) => {
@@ -966,7 +976,7 @@
 											}}
 										/>
 										<input
-											class="w-32 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1 text-sm"
+											class="w-32 rounded-md border border-zinc-300 bg-white px-2 py-1 text-sm dark:border-zinc-700 dark:bg-zinc-900"
 											type="date"
 											max={today}
 											value={accountEditOpened}
@@ -990,7 +1000,7 @@
 											{$_('settings.save')}
 										</button>
 										<button
-											class="rounded-md border border-zinc-300 dark:border-zinc-700 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+											class="rounded-md border border-zinc-300 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
 											type="button"
 											onclick={() => cancelEditAccount()}
 										>
@@ -1008,23 +1018,26 @@
 												· {acct.subtype}
 											{/if}{#if acct.beneficiary_name}
 												· {acct.beneficiary_name}
-											{/if})</span>
+											{/if})</span
+										>
 									</span>
 									<div class="flex gap-2">
 										<button
-											class="rounded-md border border-zinc-300 dark:border-zinc-700 px-2.5 py-1 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+											class="rounded-md border border-zinc-300 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
 											type="button"
 											onclick={() => startEditAccount(acct)}
 										>
 											{$_('settings.acct_edit')}
 										</button>
 										<button
-											class="rounded-md border border-red-300 dark:border-red-900 px-2.5 py-1 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950 disabled:opacity-50"
+											class="rounded-md border border-red-300 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950"
 											disabled={accountRemovingId !== null}
 											type="button"
 											onclick={() => void removeAccount(acct)}
 										>
-											{accountRemovingId === acct.id ? $_('settings.acct_deleting') : $_('settings.acct_delete')}
+											{accountRemovingId === acct.id
+												? $_('settings.acct_deleting')
+												: $_('settings.acct_delete')}
 										</button>
 									</div>
 								{/if}
@@ -1040,7 +1053,7 @@
 					<label class="block text-sm">
 						<span class="mb-1 block font-medium">{$_('settings.acct_add_label')}</span>
 						<input
-							class="w-56 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5"
+							class="w-56 rounded-md border border-zinc-300 bg-white px-3 py-1.5 dark:border-zinc-700 dark:bg-zinc-900"
 							maxlength="255"
 							placeholder={$_('settings.acct_add_placeholder')}
 							value={newAccountName}
@@ -1056,7 +1069,7 @@
 					<label class="block text-sm">
 						<span class="mb-1 block font-medium">{$_('settings.acct_type_label')}</span>
 						<select
-							class="rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5"
+							class="rounded-md border border-zinc-300 bg-white px-3 py-1.5 dark:border-zinc-700 dark:bg-zinc-900"
 							bind:value={newAccountType}
 						>
 							{#each ACCOUNT_TYPES as t (t)}
@@ -1067,7 +1080,7 @@
 					<label class="block text-sm">
 						<span class="mb-1 block font-medium">{$_('settings.acct_currency_label')}</span>
 						<select
-							class="rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5"
+							class="rounded-md border border-zinc-300 bg-white px-3 py-1.5 dark:border-zinc-700 dark:bg-zinc-900"
 							bind:value={newAccountCurrency}
 						>
 							{#each accountCurrencyOptions(newAccountCurrency) as code (code)}
@@ -1078,7 +1091,7 @@
 					<label class="block text-sm">
 						<span class="mb-1 block font-medium">{$_('settings.acct_subtype_label')}</span>
 						<input
-							class="w-40 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5"
+							class="w-40 rounded-md border border-zinc-300 bg-white px-3 py-1.5 dark:border-zinc-700 dark:bg-zinc-900"
 							maxlength="64"
 							placeholder={$_('settings.acct_subtype_placeholder')}
 							bind:value={newAccountSubtype}
@@ -1088,7 +1101,7 @@
 						<label class="block text-sm">
 							<span class="mb-1 block font-medium">{$_('settings.acct_beneficiary_label')}</span>
 							<input
-								class="w-40 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5"
+								class="w-40 rounded-md border border-zinc-300 bg-white px-3 py-1.5 dark:border-zinc-700 dark:bg-zinc-900"
 								maxlength="255"
 								placeholder={$_('settings.acct_beneficiary_placeholder')}
 								bind:value={newAccountBeneficiary}
@@ -1097,7 +1110,7 @@
 						<label class="block text-sm">
 							<span class="mb-1 block font-medium">{$_('settings.acct_birth_year_label')}</span>
 							<input
-								class="w-24 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5"
+								class="w-24 rounded-md border border-zinc-300 bg-white px-3 py-1.5 dark:border-zinc-700 dark:bg-zinc-900"
 								inputmode="numeric"
 								maxlength="4"
 								placeholder={$_('settings.acct_birth_year_placeholder')}
@@ -1109,7 +1122,7 @@
 						<label class="block text-sm">
 							<span class="mb-1 block font-medium">{$_('settings.acct_balance_label')}</span>
 							<input
-								class="w-28 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5"
+								class="w-28 rounded-md border border-zinc-300 bg-white px-3 py-1.5 dark:border-zinc-700 dark:bg-zinc-900"
 								inputmode="decimal"
 								placeholder={$_('settings.acct_balance_placeholder')}
 								bind:value={newAccountBalance}
@@ -1118,7 +1131,7 @@
 						<label class="block text-sm">
 							<span class="mb-1 block font-medium">{$_('settings.acct_opened_label')}</span>
 							<input
-								class="w-36 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5"
+								class="w-36 rounded-md border border-zinc-300 bg-white px-3 py-1.5 dark:border-zinc-700 dark:bg-zinc-900"
 								type="date"
 								max={today}
 								bind:value={newAccountOpened}
