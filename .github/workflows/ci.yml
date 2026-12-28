@@ -1,0 +1,79 @@
+# CI — test + lint gates, all run in Docker (AGENTS.md hard rule: no host
+# toolchains; the runner provides only docker, compose, make, git, curl).
+# Docker daemon + compose are preinstalled and running on ubuntu-latest, so
+# the Makefile's docker-run targets work unmodified on hosted runners.
+#
+# Job           ->  gate
+#   lint         ->  make lint                  (go vet + gofmt, svelte-check + eslint)
+#   backend-test ->  make backend-test          (go test; testcontainers use the host daemon)
+#   frontend-unit->  make frontend-test-unit    (vitest in node:26.15.1)
+#   frontend-build-> docker build -f frontend/Dockerfile (prod bundle; tests must not leak)
+#   e2e          ->  make frontend-test-e2e     (compose subset + Playwright container)
+#
+# FTRK_TEST_USER_PASSWORD is OPTIONAL: compose, the Makefile readiness probes
+# and the e2e seed all fall back to test1234 (${VAR:-test1234}), so the
+# workflow runs green without the repo secret; set it to change the dev
+# test-user password consistently.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to the same ref cancels the in-flight PR run; main runs are never
+# cancelled by a later push (each main commit must complete).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  FTRK_TEST_USER_PASSWORD: ${{ secrets.FTRK_TEST_USER_PASSWORD }}
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: make lint
+        run: make lint
+
+  backend-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: make backend-test
+        run: make backend-test
+
+  frontend-unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: make frontend-test-unit
+        run: make frontend-test-unit
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: docker build -f frontend/Dockerfile
+        run: docker build -f frontend/Dockerfile frontend/
+
+  e2e:
+    # compose subset boot (postgres, keycloak, migrate, backend, frontend) +
+    # image pulls + vite dep-optimizer settle + Playwright run.
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+      - name: make frontend-test-e2e
+        run: make frontend-test-e2e
