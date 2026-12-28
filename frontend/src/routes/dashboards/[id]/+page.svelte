@@ -830,7 +830,7 @@
 				// The Explore page's save panel opens pre-aimed at
 				// this dashboard; saving there creates the named
 				// saved view AND this tile, then returns the caller.
-				await goto(`/explore?save_to=${encodeURIComponent(dashboardId)}`);
+				await goto(resolve(`/explore?save_to=${encodeURIComponent(dashboardId)}`));
 				return;
 			}
 			let name = '';
@@ -1097,9 +1097,7 @@
 										>
 											{#if w.kind === 'explore'}
 												<a
-													href={resolve('/explore') +
-														'?' +
-														serializeStateForLink(parseState(w.content))}
+													href={resolve(`/explore?${serializeStateForLink(parseState(w.content))}`)}
 													class="block px-3 py-1.5 text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
 													role="menuitem"
 													onclick={() => (menuId = null)}
@@ -1223,6 +1221,7 @@
 							<SavingsWidget content={w.content} />
 						{:else if w.kind === 'markdown'}
 							<article class="prose prose-sm dark:prose-invert">
+								<!-- eslint-disable-next-line svelte/no-at-html-tags — safe: renderMarkdown() sanitizes via a strict DOMPurify allowlist (ALLOWED_TAGS, href-only attrs, scheme-locked URIs, no data-attrs); replacing it with static markup would degrade the markdown — see src/lib/markdown.ts -->
 								{@html renderMarkdown(w.content)}
 							</article>
 						{/if}

@@ -126,8 +126,7 @@
 			chart: explore.chart,
 			group: explore.group
 		});
-		const path = window.location.pathname;
-		const search = qs !== '' ? `?${qs}` : '';
+		const search: `?${string}` | '' = qs !== '' ? `?${qs}` : '';
 		// goto, not a raw history.replaceState: the raw call trips
 		// SvelteKit's history_api_conflict warning and desyncs the
 		// router's view of the URL. shallow skips navigation entirely
@@ -138,7 +137,10 @@
 		// a shallow update leaves scroll and focus alone). The guard
 		// skips the call when the URL is already canonical.
 		if (window.location.search !== search) {
-			void goto(`${path}${search}`, { replace: true, shallow: true });
+			// Resolve the page's own route with the query embedded: a bare
+			// `goto(search)` (search-only) resolves against the base path
+			// and would drop the pathname.
+			void goto(resolve(`/explore${search}`), { replace: true, shallow: true });
 		}
 		// Remember the full last settings (the canonical string of ALL
 		// fields; '' reopens the defaults). A write failure (private
@@ -279,7 +281,7 @@
 					content: tileState,
 					span: 4
 				});
-				await goto(`/dashboards/${saveToId}`);
+				await goto(resolve('/dashboards/[id]', { id: saveToId }));
 				return;
 			}
 			const target = saveDashboards.find((d) => d.id === saveDashId);

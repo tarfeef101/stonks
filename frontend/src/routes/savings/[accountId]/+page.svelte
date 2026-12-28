@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
 	import { _ } from 'svelte-i18n';
 	import { user } from '#lib/auth/client';
 	import { ApiError } from '#lib/api/client';
@@ -252,7 +253,7 @@
 
 <section class="space-y-4">
 	<div>
-		<a href="/savings" class={linkClass}>
+		<a href={resolve('/savings')} class={linkClass}>
 			← {$_('savings.appreciation_back')}
 		</a>
 		<h1 class="mt-1 text-2xl font-semibold">
