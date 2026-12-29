@@ -1,0 +1,102 @@
+# CI (jobs) — the reusable test + lint gates. Called by:
+#   pr.yml   — PR entry point, path-filtered (passes computed go/web inputs)
+#   main.yml — main entry point, full run or skip
+# All jobs run in Docker (AGENTS.md hard rule: no host toolchains; the
+# runner provides only docker, compose, make, git, curl). Docker daemon +
+# compose are preinstalled and running on ubuntu-latest, so the Makefile's
+# docker-run targets work unmodified on hosted runners.
+#
+# Job             ->  gate
+#   go-lint        ->  make backend-lint        (go vet + gofmt)         [go]
+#   backend-test   ->  make backend-test        (go test)                [go]
+#   web-lint       ->  make frontend-lint       (svelte-check + eslint)  [web]
+#   frontend-unit  ->  make frontend-test-unit  (vitest)                 [web]
+#   frontend-build ->  docker build -f frontend/Dockerfile (prod bundle) [web]
+#   e2e            ->  make frontend-test-e2e   (compose subset + Playwright)
+#                     frontend <-> backend integration gate: runs when
+#                     go || web, i.e. whenever either side changes
+#
+# FTRK_TEST_USER_PASSWORD is OPTIONAL: compose, the Makefile readiness
+# probes and the e2e seed all fall back to test1234 (${VAR:-test1234}), so
+# the workflow runs green without the repo secret; set it to change the dev
+# test-user password consistently. Callers pass it through with
+# `secrets: inherit`.
+
+name: CI (jobs)
+
+on:
+  workflow_call:
+    inputs:
+      go:
+        description: Run go-side jobs (go-lint, backend-test)
+        required: false
+        type: boolean
+        default: true
+      web:
+        description: Run web-side jobs (web-lint, frontend-unit, frontend-build)
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  FTRK_TEST_USER_PASSWORD: ${{ secrets.FTRK_TEST_USER_PASSWORD }}
+
+jobs:
+  go-lint:
+    if: inputs.go
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: make backend-lint
+        run: make backend-lint
+
+  backend-test:
+    if: inputs.go
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: make backend-test
+        run: make backend-test
+
+  web-lint:
+    if: inputs.web
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: make frontend-lint
+        run: make frontend-lint
+
+  frontend-unit:
+    if: inputs.web
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: make frontend-test-unit
+        run: make frontend-test-unit
+
+  frontend-build:
+    if: inputs.web
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: docker build -f frontend/Dockerfile
+        run: docker build -f frontend/Dockerfile frontend/
+
+  e2e:
+    # compose subset boot (postgres, keycloak, migrate, backend, frontend) +
+    # image pulls + vite dep-optimizer settle + Playwright run.
+    if: inputs.go || inputs.web
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+      - name: make frontend-test-e2e
+        run: make frontend-test-e2e

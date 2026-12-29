@@ -1,0 +1,71 @@
+# CI (main) — entry point for pushes to main + manual dispatch.
+#
+# A commit introduced by a merged PR already ran the full suite on the PR,
+# so it is skipped here: GET /repos/.../commits/{sha}/pulls is non-empty
+# only for the merge/squash/rebase commit GitHub itself created for a
+# merged PR (a locally merged commit pushed straight to main has no
+# associated PR). Direct pushes to main have no other safety net, so they
+# run the full suite. Manual dispatch always runs the full suite.
+
+name: CI (main)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # the gate queries commits/{sha}/pulls with the workflow token
+  pull-requests: read
+
+# Main runs are never cancelled by a later push (each main commit must
+# complete); they queue instead.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    name: Push gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run-ci: ${{ steps.decide.outputs.run-ci }}
+    steps:
+      - name: Decide whether to run CI
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          event="${{ github.event_name }}"
+          if [ "$event" = "workflow_dispatch" ]; then
+            echo "manual dispatch: full run"
+            echo "run-ci=true" >>"$GITHUB_OUTPUT"
+          elif [ "$event" = "push" ]; then
+            # Non-empty only for the commit GitHub itself created for a
+            # merged PR (merge / squash / rebase). API failure fails open:
+            # treated as a direct push, i.e. full run.
+            resp="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" || echo '{}')"
+            n="$(jq -r 'if type == "array" then length else 0 end' <<<"$resp")"
+            if [ "$n" -gt 0 ]; then
+              echo "commit came from a merged PR: already tested there, skipping"
+              echo "run-ci=false" >>"$GITHUB_OUTPUT"
+            else
+              echo "direct push to main: full run"
+              echo "run-ci=true" >>"$GITHUB_OUTPUT"
+            fi
+          else
+            echo "unexpected event '$event': full run"
+            echo "run-ci=true" >>"$GITHUB_OUTPUT"
+          fi
+
+  ci:
+    name: Run CI jobs
+    needs: [gate]
+    if: needs.gate.outputs.run-ci == 'true'
+    uses: ./.github/workflows/ci.yml
+    with:
+      go: true
+      web: true
+    secrets: inherit
