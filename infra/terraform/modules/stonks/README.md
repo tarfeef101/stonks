@@ -6,10 +6,6 @@ resource, and the Kubernetes release namespace, app Secret, and Helm
 release (chart `oci://ghcr.io/tarfeef101/stonks-chart`), plus an optional
 daily Postgres backup CronJob.
 
-It contains **no secret values** — every sensitive input is a variable
-with no committed default (pass via `TF_VAR_*` env vars or a git-ignored
-`-var-file` at apply time).
-
 ## Using it as a child module
 
 This module declares **no provider blocks of its own** — its providers are
@@ -65,8 +61,6 @@ in control of the exact versions. The provider `source`s in `versions.tf`
 must match the ones your root declares — and this is not optional
 (verified empirically: a source-less child requirement resolves to
 `hashicorp/<name>`, which mismatches the instance the root passes).
-Constraints merge with your root's: root `~> 2.38.0` + child
-`>= 2.7.0` → 2.38.x.
 
 | Provider | Floor (child) | Why that floor (verified 2026-11-26) |
 |---|---|---|
@@ -87,35 +81,6 @@ configured — your root module's state backend applies. Never commit state.
 | `values.yaml` | The default chart values file: static, non-secret config only (`newrelic.applicationId`, `smtp.*`, `llm.*`, `postgres.{user,db}`). Override via the `values_file` variable. |
 | `pg_backup.tf` + `pg-backup-pvc.yaml` + `pg-backup-cronjob.yaml` | Optional daily Postgres backup CronJob + PVC (parameterized form of the app repo's `deploy/ops/pg-backup-cronjob.yaml`; the YAML files are rendered with `templatefile`). Off by default. |
 | `outputs.tf` | Issuer, client ID, tenant domain, secret name, release. |
-
-## Config split: Secret vs. values file vs. `set` blocks
-
-The chart 0.1.3 contract: the app Secret (named `<release>-secrets`)
-carries **only genuinely secret values**: `KEK`, `DATABASE_URL` (derived
-in a local from the values file's `postgres.{user,db}`, the password, and
-the in-cluster Postgres host — it embeds the password), `POSTGRES_PASSWORD`,
-plus up to four optional keys, present only when the corresponding variable
-is non-empty: `OIDC_CLIENT_SECRET`, `NR_LICENSE_KEY`, `SMTP_PASS`,
-`LLM_API_KEY`.
-
-Everything else is non-secret and reaches the chart as Helm values, in two
-streams:
-
-- **Static config** — the file at `values_file` (default: the module's own
-  `values.yaml`), passed verbatim as the release's `values`. Point
-  `values_file` at your own file for per-environment config (different
-  SMTP/LLM endpoints, New Relic app ID, postgres user/db, …).
-- **Computed values** — the `set` blocks on the release: anything derived
-  from module inputs or the Auth0 resources. The 7 keys:
-  `secrets.existingSecret`, `oidc.issuer`, `oidc.clientId`,
-  `oidc.audience`, `images.backend.tag`, `images.frontend.tag`,
-  `postgres.image.tag`. A values file must not define these keys (helm
-  applies `set` last — but don't rely on that).
-
-The module deliberately does NOT choose where your secrets live (SSM,
-Vault, …). It receives them as variables and writes the k8s Secret; wire
-the values however you like (Terraform variables, a secrets pipeline,
-`TF_VAR_*` at apply time).
 
 ## Prerequisites (out-of-band, not managed here)
 
@@ -178,8 +143,7 @@ repo's `docs/OPERATOR.md` §2.3.
 - Provider configuration itself — that's your root's job (see above).
 - DNS, TLS edge, and the gateway-api objects the chart's ingress values
   reference — operator items.
-- Where secret values are stored or how they reach the module — by design
-  (see "Config split" above).
+- Where secret values are stored or how they reach the module — by design.
 - Off-cluster backup transport (the backup PVC lives on the cluster) and
   the KEK rotation runbook (app repo `docs/OPERATOR.md` — ad-hoc, by
   design, D-037).

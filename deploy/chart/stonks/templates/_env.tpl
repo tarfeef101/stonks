@@ -1,19 +1,8 @@
 {{/*
-Application environment for the backend and worker pods. Two sources —
-this chart is PUBLIC and never carries secret VALUES:
-
-- The pre-existing Secret named by secrets.existingSecret carries only
-  the genuinely secret values: KEK, DATABASE_URL, POSTGRES_PASSWORD, and
-  the optional OIDC_CLIENT_SECRET / NR_LICENSE_KEY / SMTP_PASS /
-  LLM_API_KEY. Required secret refs have NO `optional:` flag (a missing
-  key fails pod startup with a clear CreateContainerConfigError);
-  optional refs get `optional: true` and render as empty strings when
-  absent.
-- values.yaml carries everything non-secret (OIDC_ISSUER, SMTP_HOST,
-  ...). Required value keys fail the RENDER when empty (`required`);
-  optional ones render as empty strings, which the app treats as "feature
-  disabled" (backend/internal/config/config.go uses os.Getenv — a
-  missing env var IS the empty string).
+Application environment for the backend and worker pods. This chart is
+PUBLIC and never carries secret VALUES: secret values come from the
+pre-existing Secret named by secrets.existingSecret, everything else from
+values.
 
 Usage: {{ include "stonks.appEnv" . }}
 */}}

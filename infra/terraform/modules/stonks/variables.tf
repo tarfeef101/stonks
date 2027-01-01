@@ -6,7 +6,7 @@
 # ---------------------------------------------------------------------------
 
 variable "app_origin" {
-  description = "Origin of the deployed web app (scheme + host, no trailing slash). Used as the SPA callback, CORS origin, and post-logout redirect URL."
+  description = "Origin of the deployed web app: scheme + host + port if non-default, no trailing slash (e.g. \"https://stonks.tareef.tech:16443\"). Used as the SPA callback, CORS origin, and post-logout redirect URL."
   type        = string
 }
 
