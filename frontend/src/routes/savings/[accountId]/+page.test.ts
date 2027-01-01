@@ -318,7 +318,18 @@ describe('savings detail page', () => {
 		const dateInput = snapDateInput();
 		const balanceInput = card.getByPlaceholderText('1234.56');
 
-		fireEvent.input(dateInput, { target: { value: '2027-01-01' } });
+		// Future date computed at run time (local calendar, the same format
+		// the page validates against): a hardcoded date stops being future
+		// the day the clock passes it.
+		const tomorrow = new Date();
+		tomorrow.setDate(tomorrow.getDate() + 1);
+		const futureDate =
+			tomorrow.getFullYear() +
+			'-' +
+			String(tomorrow.getMonth() + 1).padStart(2, '0') +
+			'-' +
+			String(tomorrow.getDate()).padStart(2, '0');
+		fireEvent.input(dateInput, { target: { value: futureDate } });
 		await user.type(balanceInput, '100.00');
 		await user.click(card.getByRole('button', { name: 'Add' }));
 		expect(api.createSnapshot).not.toHaveBeenCalled();

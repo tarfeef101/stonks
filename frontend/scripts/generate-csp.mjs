@@ -49,7 +49,10 @@ try {
 const INLINE_RE = /<script(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script>/gi;
 const hashes = [];
 for (const m of html.matchAll(INLINE_RE)) {
-	hashes.push('sha256-' + createHash('sha256').update(m[1], 'utf8').digest('base64'));
+	// Single quotes are part of the CSP hash-source expression
+	// (grammar: hash-source = "'" hash-algorithm "-" base64-value "'");
+	// bare digests are dropped by browsers as invalid sources.
+	hashes.push(`'sha256-${createHash('sha256').update(m[1], 'utf8').digest('base64')}'`);
 }
 if (hashes.length === 0) {
 	fail(`no inline <script> in ${index} — refusing to emit a CSP without the bootstrap hash`);
