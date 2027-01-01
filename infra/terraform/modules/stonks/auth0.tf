@@ -21,7 +21,7 @@ data "auth0_tenant" "this" {}
 # the authorization code flow is protected by PKCE, and the backend
 # verifies tokens via the tenant JWKS (issuer + audience only).
 resource "auth0_client" "spa" {
-  name        = "finance-spa"
+  name        = var.auth0_client_name
   app_type    = "spa"
   description = "Single-page web app for the personal finance tracker."
 
@@ -39,8 +39,8 @@ resource "auth0_client" "spa" {
 }
 
 resource "auth0_resource_server" "finance_api" {
-  name        = "finance-api"
-  identifier  = "finance-api" # = OIDC_AUDIENCE — the backend requires it at boot
+  name        = var.auth0_api_name
+  identifier  = var.oidc_audience # the backend requires this exact value at boot
   signing_alg = "RS256"
 }
 

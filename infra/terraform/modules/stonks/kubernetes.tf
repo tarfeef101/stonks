@@ -1,18 +1,36 @@
 # Kubernetes — release namespace, the app Secret, and the Helm release.
 #
 # The chart (oci://ghcr.io/tarfeef101/stonks-chart, 0.1.3+) creates
-# everything else in the release namespace; it creates nothing in `envoy`
-# (the cluster-level Gateway `global` + ListenerSet `tareef-tech` are
-# operator-owned — app repo D-034).
+# everything else in the release namespace. Its `ingress` values reference
+# pre-existing, operator-owned gateway-api objects (app repo D-034) — the
+# module sets nothing outside the release namespace.
 #
 # Config split (chart 0.1.3 contract): the Secret carries ONLY genuinely
-# secret values (keys, passwords, DSNs); everything non-secret goes to the
-# chart as values (local.chart_values).
+# secret values; everything non-secret goes to the chart as values:
+#   - static config: the file at `values_file` (the module ships a default
+#     values.yaml), passed verbatim as the release's `values`;
+#   - computed values: the `set` blocks on the release — anything derived
+#     from module inputs or the Auth0 resources. A values file must not
+#     define the keys the `set` blocks own (helm applies `set` last).
 
 locals {
-  # In-cluster Postgres DSN (the chart's default topology). It embeds the
-  # DB password — that is why DATABASE_URL lives in the Secret.
-  database_url = "postgres://${var.postgres_user}:${var.postgres_password}@${var.namespace}-postgres:5432/${var.postgres_db}"
+  # Static, non-secret chart values — the file verbatim (module default:
+  # values.yaml next to this file; `values_file` points at the consumer's
+  # override). Empty (default) = the module's own file; the conditional
+  # lives here because variable defaults may not reference path.module.
+  values_content = file(var.values_file != "" ? var.values_file : "${path.module}/values.yaml")
+
+  # Decoded view of the values file — the module reads postgres.user/db
+  # from it to build DATABASE_URL (the chart requires them anyway).
+  values = yamldecode(local.values_content)
+
+  postgres_user = lookup(lookup(local.values, "postgres", {}), "user", "")
+  postgres_db   = lookup(lookup(local.values, "postgres", {}), "db", "")
+
+  # In-cluster Postgres DSN (the chart's default topology; the postgres
+  # Service is named <release>-postgres). It embeds the DB password —
+  # that is why DATABASE_URL lives in the Secret.
+  database_url = "postgres://${local.postgres_user}:${var.postgres_password}@${var.release_name}-postgres:5432/${local.postgres_db}"
 
   oidc_issuer = "https://${data.auth0_tenant.this.domain}"
 
@@ -24,37 +42,6 @@ locals {
     var.smtp_pass != "" ? { SMTP_PASS = var.smtp_pass } : {},
     var.llm_api_key != "" ? { LLM_API_KEY = var.llm_api_key } : {},
   )
-
-  # Non-secret chart values (0.1.3+). Everything here is public
-  # configuration — nothing in this map may ever carry a secret value.
-  # `oidc.discoveryUrl` is deliberately not set: its default (empty) runs
-  # discovery against `oidc.issuer`, which is what one-horizon IdPs like
-  # Auth0 want.
-  chart_values = {
-    oidc = {
-      issuer   = local.oidc_issuer
-      clientId = auth0_client.spa.client_id
-      audience = var.oidc_audience
-    }
-    newrelic = {
-      applicationId = var.nr_application_id
-    }
-    smtp = {
-      host      = var.smtp_host
-      port      = var.smtp_port
-      user      = var.smtp_user
-      from      = var.smtp_from
-      tlsPolicy = var.smtp_tls_policy
-    }
-    llm = {
-      baseUrl = var.llm_base_url
-      model   = var.llm_model
-    }
-    postgres = {
-      user = var.postgres_user
-      db   = var.postgres_db
-    }
-  }
 }
 
 resource "kubernetes_namespace_v1" "this" {
@@ -81,6 +68,16 @@ resource "kubernetes_secret_v1" "app" {
     },
     local.optional_secret_entries,
   )
+
+  lifecycle {
+    # precondition (an assumption on the values file, not a guarantee
+    # about the Secret): fails before the Secret is applied and before
+    # helm_release runs (it depends_on this Secret).
+    precondition {
+      condition     = local.postgres_user != "" && local.postgres_db != ""
+      error_message = "values_file must define postgres.user and postgres.db — the module builds DATABASE_URL from them (and the chart requires both)."
+    }
+  }
 }
 
 resource "helm_release" "this" {
@@ -91,16 +88,30 @@ resource "helm_release" "this" {
   namespace        = var.namespace
   depends_on       = [kubernetes_secret_v1.app]
 
-  # Non-secret config (0.1.3+): built from module input variables + Auth0
-  # outputs. A single `values` block rather than `set_list`: the Helm
-  # provider's `set_list` only produces LIST-typed values and none of
-  # these chart keys are lists.
-  values = [yamlencode(local.chart_values)]
+  values = [local.values_content]
 
+  # Computed values — Auth0 outputs, module inputs, or derived from them.
+  # These 7 keys are owned by the module. (Helm provider 2.x: `set` is a
+  # block, not a list attribute.)
+  set {
+    name  = "secrets.existingSecret"
+    value = "${var.release_name}-secrets"
+  }
+  set {
+    name  = "oidc.issuer"
+    value = local.oidc_issuer
+  }
+  set {
+    name  = "oidc.clientId"
+    value = auth0_client.spa.client_id
+  }
+  set {
+    name  = "oidc.audience"
+    value = var.oidc_audience
+  }
   # SENTINEL OVERRIDE — both image tags MUST be the git short SHA the
   # images were built + pushed from (the chart's `latest` defaults never
   # exist in the registry).
-  # (Helm provider 2.x: `set` is a block, not a list attribute.)
   set {
     name  = "images.backend.tag"
     value = var.image_tag

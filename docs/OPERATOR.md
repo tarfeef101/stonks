@@ -27,17 +27,21 @@ Certificate / Issuer / ReferenceGrant (D-034).
 ## 1. Prerequisites
 
 1. **IdP.** The Terraform module (§2.2) manages the production Auth0
-   tenant — the SPA `finance-spa` (PKCE) and the API `finance-api`,
-   whose identifier is literally `finance-api`; that identifier is the
-   `oidc.audience` chart value (the backend requires it at boot — §1.2).
+   tenant — the SPA client (PKCE) and the API resource server (default
+   display names `finance-spa` / `finance-api`, overridable via
+   `auth0_client_name` / `auth0_api_name`). The API's **identifier** is
+   `var.oidc_audience` (default `finance-api`); that identifier is the
+   `oidc.audience` chart value (the backend requires it at boot — §1.2)
+   and the module keeps the two in lockstep.
    The tenant `issuer` URL and the SPA `client_id` come straight from
    the Auth0 provider into the `oidc.issuer` / `oidc.clientId` chart
    values — no manual copying (D-038). The legacy `infra/auth0`
    templates (`docs/AUTH0-SETUP.md`) remain for the manual path.
 2. **Secrets.** Only the genuinely secret values are SSM parameters —
-   7 SecureStrings under `/finance-tracker/` (the module creates them as
-   placeholders when `ssm_enabled = true`; **values are set out-of-band**
-   with `aws ssm put-parameter` — Terraform never clobbers them):
+   7 SecureStrings under `/finance-tracker/` (the **stack** Terraform
+   config creates them as empty placeholders — the module itself is
+   SSM-free; **values are set out-of-band** with `aws ssm put-parameter`
+   — Terraform never clobbers them):
 
    ```
    KEK  DATABASE_URL  POSTGRES_PASSWORD
@@ -53,7 +57,11 @@ Certificate / Issuer / ReferenceGrant (D-034).
    Everything non-secret — `oidc.issuer` / `oidc.clientId` /
    `oidc.audience`, `newrelic.applicationId`,
    `smtp.{host,port,user,from,tlsPolicy}`, `llm.{baseUrl,model}`,
-   `postgres.{user,db}` — is a chart value (§2.2), not a Secret entry.
+   `postgres.{user,db}` — is a chart value (§2.2), not a Secret entry:
+   the `oidc.*` trio is `set` by the module from the Auth0 resources;
+   the rest lives in the chart's **values file** (the module ships a
+   default `values.yaml`; point `values_file` at your own file for
+   per-environment config).
 
    Manual alternative (no module, no SSM):
 
@@ -107,7 +115,6 @@ module "stonks" {
   source = "./modules/stonks"  # app repo: infra/terraform/modules/stonks
 
   providers = {
-    aws        = aws
     auth0      = auth0
     kubernetes = kubernetes
     helm       = helm
@@ -119,21 +126,24 @@ module "stonks" {
   kek               = var.kek
   postgres_password = var.postgres_password
 
-  # Optional (defaults in the module): chart_version "0.1.3",
-  # oidc_audience "finance-api", postgres_image_tag "18.7",
-  # postgres_user / postgres_db "ftrk", ssm_enabled true — and the
-  # feature vars default to "" (nr_application_id, smtp_host/port/user/
-  # from/tls_policy, smtp_pass, llm_base_url, llm_model, llm_api_key,
-  # nr_license_key, oidc_client_secret).
+  # Optional (defaults in the module): auth0_client_name "finance-spa",
+  # auth0_api_name "finance-api", oidc_audience "finance-api",
+  # chart_version "0.1.3", postgres_image_tag "18.7",
+  # namespace/release_name "stonks", values_file "" (the module's own
+  # values.yaml — postgres.user/db "ftrk"), pg_backup_enabled false,
+  # pg_backup_storage_class "longhorn" — and the 4 secret vars default
+  # to "" (oidc_client_secret, nr_license_key, smtp_pass, llm_api_key).
 }
 ```
 
-The module creates the Auth0 SPA + API, the 7 SSM placeholders, the
-`stonks-secrets` Secret (required keys, plus optional keys when their
-variables are set), and the `helm_release` — including the SENTINEL
-image-tag `set`s (both image tags MUST be the git short SHA the images
-were built + pushed from; the chart's `latest` defaults never exist)
-and `postgres.image.tag`.
+The module creates the Auth0 SPA + API, the `stonks-secrets` Secret
+(required keys, plus optional keys when their variables are set), and
+the `helm_release` — including the SENTINEL image-tag `set`s (both
+image tags MUST be the git short SHA the images were built + pushed
+from; the chart's `latest` defaults never exist) and
+`postgres.image.tag` — and, when `pg_backup_enabled = true`, the backup
+CronJob + PVC (the parameterized form of
+`deploy/ops/pg-backup-cronjob.yaml`, §4.1).
 
 `terraform apply` runs the full install: namespace → 15 chart objects →
 the `<release>-migrate` **post-install** hook Job (`goose up`, retries
@@ -194,24 +204,25 @@ from beaconing with it.
    page). At the end of the setup the generated JS snippet shows the
    `licenseKey` and the `applicationID` — copy both.
 2. `NR_LICENSE_KEY` (a Secret key + SSM parameter) = the snippet's
-   `licenseKey`; the **chart value** `newrelic.applicationId` (module
-   var `nr_application_id` — no longer an SSM parameter, D-038) = the
-   snippet's `applicationID`. Per NR docs the browser agent's license
-   key is the account's **browser monitoring key** — distinct from the
-   ingest license key in the API keys UI. The app uses this one value
-   for BOTH layers (go-agent + browser agent); if the NR UI later shows
-   RUM but no APM data, the account's ingest key differs and that is
-   why.
-3. Set the SSM parameter out-of-band, then re-apply the module with
-   both values (the module puts `NR_LICENSE_KEY` into `stonks-secrets`
-   and `newrelic.applicationId` into the release values — no manual
-   `kubectl patch`):
+   `licenseKey`; the **values-file entry** `newrelic.applicationId`
+   (in the module's default `values.yaml` or your `values_file`
+   override — no longer an SSM parameter, D-038) = the snippet's
+   `applicationID`. Per NR docs the browser agent's license key is the
+   account's **browser monitoring key** — distinct from the ingest
+   license key in the API keys UI. The app uses this one value for BOTH
+   layers (go-agent + browser agent); if the NR UI later shows RUM but
+   no APM data, the account's ingest key differs and that is why.
+3. Set the SSM parameter out-of-band, put `newrelic.applicationId` in
+   the values file, then re-apply with the key (the module puts
+   `NR_LICENSE_KEY` into `stonks-secrets` and the values file goes to
+   the release verbatim — no manual `kubectl patch`):
 
    ```sh
    aws ssm put-parameter --name /finance-tracker/NR_LICENSE_KEY \
      --type SecureString --value '<key>' --overwrite
+   # values file: newrelic.applicationId = '<id>'
    export TF_VAR_nr_license_key='<key>'
-   terraform apply -var nr_application_id='<id>'
+   terraform apply
    ```
 
 4. The module's `apply` already rolled the release (env change →
@@ -223,12 +234,13 @@ from beaconing with it.
    contains `bam.nr-data.net` in `connect-src`; the NR UI shows RUM + APM
    data within a few minutes.
 
-**Turn off:** blank the SSM parameter and re-apply without
-`TF_VAR_nr_license_key` / `nr_application_id` (the module drops the
-`NR_LICENSE_KEY` Secret key and blanks the `newrelic` values; manual
-path: blank the Secret key and `--set` value), `rollout restart` both
-deployments if not already rolled — the agent stops and the CSP entry
-disappears on the next container start.
+**Turn off:** blank the SSM parameter, blank `newrelic.applicationId`
+in the values file, and re-apply without `TF_VAR_nr_license_key` (the
+module drops the `NR_LICENSE_KEY` Secret key and the blanked values
+file rolls the release; manual path: blank the Secret key and
+`--set` value), `rollout restart` both deployments if not already
+rolled — the agent stops and the CSP entry disappears on the next
+container start.
 
 ## 4. Backups
 
@@ -490,9 +502,9 @@ Runbook (≈15 min of zero API availability; pick a quiet window):
 ## 6. LLM model update
 
 The app's default model is configured by the `llm.baseUrl` / `llm.model`
-chart values (module vars `llm_base_url` / `llm_model`) plus the
-`LLM_API_KEY` Secret key (and SSM parameter) — D-038: only the key is
-secret. `llm.model` = the **full model id the server reports** in
+**values-file entries** (the module's default `values.yaml` or your
+`values_file` override) plus the `LLM_API_KEY` Secret key (and SSM
+parameter) — D-038: only the key is secret. `llm.model` = the **full model id the server reports** in
 `/v1/models`, not a filename. Per-user credentials, when set in the UI,
 override these.
 
@@ -502,12 +514,12 @@ override these.
   `llama-init` URL in `docker-compose.dev.yml` first and re-verify the
   sha256.
 - **Prod:** put the new model on the server (operator-owned, off-cluster
-  or in-cluster as you run it), then re-apply the module with the new
-  `llm_model` (and `llm_base_url` if the endpoint moved) vars — a
-  `helm upgrade` rolls `stonks-backend` + `stonks-worker`. If the server
-  (and hence API key) changed, update the `LLM_API_KEY` SSM parameter
-  out-of-band and pass `TF_VAR_llm_api_key` in the same apply. Verify
-  with one categorisation from the UI and the worker logs.
+  or in-cluster as you run it), then update the values file's
+  `llm.model` (and `llm.baseUrl` if the endpoint moved) and re-apply —
+  a `helm upgrade` rolls `stonks-backend` + `stonks-worker`. If the
+  server (and hence API key) changed, update the `LLM_API_KEY` SSM
+  parameter out-of-band and pass `TF_VAR_llm_api_key` in the same
+  apply. Verify with one categorisation from the UI and the worker logs.
 
 ## 7. Upgrades & rollbacks
 
