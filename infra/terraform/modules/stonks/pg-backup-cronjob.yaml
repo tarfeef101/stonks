@@ -1,0 +1,79 @@
+# Parameterized copy of the CronJob in the app repo's
+# deploy/ops/pg-backup-cronjob.yaml — rendered by pg_backup.tf via
+# templatefile (dollar-brace placeholders).
+#
+# One deliberate deviation from that manifest: PGUSER / PGDATABASE are
+# plain values (the chart's postgres.user/db), not secretKeyRefs — the
+# chart 0.1.3 app Secret carries no POSTGRES_USER / POSTGRES_DB keys, so
+# refs to them would fail pod creation.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: ${release_name}-pg-backup
+  namespace: ${namespace}
+  labels:
+    app.kubernetes.io/name: ${release_name}
+    app.kubernetes.io/component: ops
+spec:
+  # 03:00 UTC daily (CronJob schedules run in the apiserver's local time).
+  # RPO = 24h.
+  schedule: "0 3 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: pg-dump
+              # Keep in sync with `postgres.image.tag` in the release —
+              # the module sets both from the same variable.
+              image: postgres:${image_tag}
+              imagePullPolicy: IfNotPresent
+              # Runs as root on purpose: a custom command bypasses the
+              # postgres image's entrypoint (which would drop privileges),
+              # and a fresh PVC is root-owned. One-shot, internal, holds
+              # only a psql client + the dump output.
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -eu
+                  d=$(date -u +%Y%m%dT%H%M%SZ)
+                  tmp="/backups/.dump-$d.sql.part"
+                  out="/backups/${release_name}-$d.sql.gz"
+                  pg_dump -h ${pg_host} -p 5432 -U "$PGUSER" -d "$PGDATABASE" \
+                    --format=plain --no-owner --no-privileges > "$tmp"
+                  gzip -c "$tmp" > "$out"
+                  rm -f "$tmp"
+                  echo "backup written: $out ($(du -h "$out" | cut -f1))"
+                  # rolling retention: remove everything past the 14 newest
+                  for f in $(ls -1t /backups/${release_name}-*.sql.gz 2>/dev/null | tail -n +15); do
+                    rm -f -- "$f"
+                  done
+              env:
+                - name: PGUSER
+                  value: ${pg_user}
+                - name: PGDATABASE
+                  value: ${pg_db}
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: ${secret_name}
+                      key: POSTGRES_PASSWORD
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 256Mi
+                limits:
+                  cpu: 500m
+                  memory: 512Mi
+              volumeMounts:
+                - name: backups
+                  mountPath: /backups
+          volumes:
+            - name: backups
+              persistentVolumeClaim:
+                claimName: ${release_name}-backups

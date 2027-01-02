@@ -1,0 +1,34 @@
+# Default chart values for the stonks module — STATIC, NON-SECRET config
+# only, passed verbatim as the Helm release's `values`.
+#
+# Do NOT define here the keys the module sets via `set` blocks on the
+# release (helm applies `set` last, but keeping them out avoids drift):
+#   secrets.existingSecret  oidc.issuer  oidc.clientId  oidc.audience
+#   images.backend.tag      images.frontend.tag  postgres.image.tag
+#
+# Per-environment config: copy this file (or write your own) and point the
+# module's `values_file` variable at it.
+
+# New Relic (chart 0.1.3+): either this ID or the NR_LICENSE_KEY secret
+# empty = no telemetry (opt-in, off by default).
+newrelic:
+  applicationId: ""
+
+# SMTP: all empty = mail off. Only SMTP_PASS stays in the app Secret.
+smtp:
+  host: ""
+  port: ""
+  user: ""
+  from: ""
+  tlsPolicy: ""
+
+# LLM: all empty = LLM off. Only LLM_API_KEY stays in the app Secret.
+llm:
+  baseUrl: ""
+  model: ""
+
+# Required by the chart: in-cluster Postgres user + database. The module
+# also reads these two keys to build DATABASE_URL in the app Secret.
+postgres:
+  user: ftrk
+  db: ftrk

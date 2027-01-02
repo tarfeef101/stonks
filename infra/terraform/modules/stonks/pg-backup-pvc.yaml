@@ -1,0 +1,14 @@
+# Parameterized copy of the PVC in the app repo's
+# deploy/ops/pg-backup-cronjob.yaml — rendered by pg_backup.tf via
+# templatefile (dollar-brace placeholders).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ${release_name}-backups
+  namespace: ${namespace}
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ${storage_class}
+  resources:
+    requests:
+      storage: 10Gi
