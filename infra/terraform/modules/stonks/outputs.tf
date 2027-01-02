@@ -22,3 +22,9 @@ output "helm_release" {
   description = "Installed Helm release (name + chart version)."
   value       = "${helm_release.this.name} @ chart ${helm_release.this.version}"
 }
+
+output "database_url" {
+  description = "In-cluster Postgres DSN — embeds the database password; handle like a secret."
+  value       = local.database_url
+  sensitive   = true
+}

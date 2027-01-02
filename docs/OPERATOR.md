@@ -38,14 +38,20 @@ Certificate / Issuer / ReferenceGrant (D-034).
    values — no manual copying (D-038). The legacy `infra/auth0`
    templates (`docs/AUTH0-SETUP.md`) remain for the manual path.
 2. **Secrets.** Only the genuinely secret values are SSM parameters —
-   7 SecureStrings under `/finance-tracker/` (the **stack** Terraform
-   config creates them as empty placeholders — the module itself is
-   SSM-free; **values are set out-of-band** with `aws ssm put-parameter`
-   — Terraform never clobbers them):
+   7 SecureStrings under `/stonks/`, each an explicit `aws_ssm_parameter`
+   resource in the **stack** Terraform config (the module itself is
+   SSM-free). Three — `KEK`, `POSTGRES_PASSWORD`, `DATABASE_URL` — are
+   **seeded by Terraform at create** from values it already holds in
+   state (the generated KEK + Postgres password, the module's
+   `database_url` output); the other four are created **empty** and set
+   out-of-band with `aws ssm put-parameter`. All seven carry
+   `ignore_changes = [value]`: Terraform seeds at create and never
+   enforces values afterwards — the operator owns them, which is what
+   keeps the §5 KEK rotation out-of-band:
 
    ```
-   KEK  DATABASE_URL  POSTGRES_PASSWORD
-   OIDC_CLIENT_SECRET  NR_LICENSE_KEY  SMTP_PASS  LLM_API_KEY
+   KEK  DATABASE_URL  POSTGRES_PASSWORD           (seeded at create)
+   OIDC_CLIENT_SECRET  NR_LICENSE_KEY  SMTP_PASS  LLM_API_KEY  (operator)
    ```
 
    That set is **exactly the k8s Secret's key set** (chart 0.1.3 —
@@ -218,7 +224,7 @@ from beaconing with it.
    the release verbatim — no manual `kubectl patch`):
 
    ```sh
-   aws ssm put-parameter --name /finance-tracker/NR_LICENSE_KEY \
+   aws ssm put-parameter --name /stonks/NR_LICENSE_KEY \
      --type SecureString --value '<key>' --overwrite
    # values file: newrelic.applicationId = '<id>'
    export TF_VAR_nr_license_key='<key>'
@@ -371,7 +377,12 @@ rotation never re-encrypts data — it only re-wraps the DEK column, via
 Runbook (≈15 min of zero API availability; pick a quiet window):
 
 1. **New key:** `NEW_KEK=$(make gen-kek)`. Keep `OLD_KEK` (current SSM
-   value) at hand.
+   value) at hand:
+
+   ```sh
+   OLD_KEK=$(aws ssm get-parameter --name /stonks/KEK --with-decryption \
+     --query 'Parameter.Value' --output text)
+   ```
 2. **Drain** (the backend HPA minReplicas=2 would fight a scale-to-0):
 
    ```sh
@@ -480,7 +491,7 @@ Runbook (≈15 min of zero API availability; pick a quiet window):
 5. **Flip the key** only after step 4 prints success:
 
    ```sh
-   aws ssm put-parameter --name /finance-tracker/KEK \
+   aws ssm put-parameter --name /stonks/KEK \
      --type SecureString --value "$NEW_KEK" --overwrite
    kubectl -n stonks patch secret stonks-secrets --type merge \
      -p "{\"data\":{\"KEK\":\"$(printf '%s' "$NEW_KEK" | base64 -w0)\"}}"
